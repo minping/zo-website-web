@@ -9,16 +9,9 @@
     <!-- 导航栏 -->
     <Navbar v-if="!isResumeMode" activeMenu="关于" @navigate="handleNavigate" />
 
-    <!-- 简历模式切换按钮 -->
-    <button class="resume-toggle" :class="{ active: isResumeMode }" @click="isResumeMode = !isResumeMode" :title="isResumeMode ? '返回普通模式' : '切换简历模式'">
-      <svg v-if="!isResumeMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-        <polyline points="14 2 14 8 20 8"/>
-        <line x1="16" y1="13" x2="8" y2="13"/>
-        <line x1="16" y1="17" x2="8" y2="17"/>
-        <polyline points="10 9 9 9 8 9"/>
-      </svg>
-      <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 简历模式返回按钮 -->
+    <button v-if="isResumeMode" class="resume-toggle" @click="isResumeMode = false" title="返回普通模式">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="18" y1="6" x2="6" y2="18"/>
         <line x1="6" y1="6" x2="18" y2="18"/>
       </svg>
@@ -27,6 +20,10 @@
     <!-- 关于博主 -->
     <section class="about-hero">
       <div class="container">
+        <div v-if="!isResumeMode" class="about-page-head">
+          <p class="page-eyebrow">ABOUT / MEKING</p>
+          <button class="mode-switch-link" @click="isResumeMode = true">切换简历模式 /</button>
+        </div>
         <div class="about-card">
           <div class="about-avatar">
             <div class="avatar-ring">
@@ -36,9 +33,20 @@
           </div>
           <div class="about-info">
             <h1 class="about-name">{{ aboutInfo.name }}</h1>
-              <p class="about-title">{{ aboutInfo.title }}</p>
-              <p v-if="aboutInfo.workTime" class="about-work-time">工作年限：{{ aboutInfo.workTime }}</p>
-              <p class="about-bio">{{ aboutInfo.bio }}</p>
+            <div class="about-meta">
+              <p class="about-title">
+                <span class="meta-label">ROLE</span>
+                <span class="meta-value">{{ aboutInfo.title }}</span>
+              </p>
+              <p v-if="aboutInfo.workTime" class="about-work-time">
+                <span class="meta-label">EXPERIENCE</span>
+                <span class="meta-value">工作年限 {{ aboutInfo.workTime }}</span>
+              </p>
+              <p class="about-bio">
+                <span class="meta-label">HOBBIES</span>
+                <span class="meta-value">{{ aboutInfo.bio }}</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -47,44 +55,20 @@
     <!-- 技术栈 -->
     <section class="skills-section">
       <div class="container">
-        <h2 class="section-title">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-            <polyline points="2 17 12 22 22 17"/>
-            <polyline points="2 12 12 17 22 12"/>
-          </svg>
-          技术栈
-        </h2>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p v-if="!isResumeMode" class="section-eyebrow">01 / SKILLS</p>
+            <h2 class="section-title">技术栈</h2>
+          </div>
+          <span v-if="!isResumeMode" class="section-meta">{{ totalSkillCount }} ITEMS</span>
+        </div>
         <div class="skills-grid">
-          <div class="skill-category" v-for="category in aboutSkillCategories" :key="category.name"
-               :style="{ '--cat-accent': category.accent, '--cat-bg': category.bg }">
+          <div class="skill-category" v-for="category in aboutSkillCategories" :key="category.name">
             <div class="skill-category-header">
-              <span class="skill-category-icon">
-                <!-- 前端图标 -->
-                <svg v-if="category.icon === 'frontend'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/>
-                </svg>
-                <!-- 后端图标 -->
-                <svg v-else-if="category.icon === 'backend'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
-                </svg>
-                <!-- DevOps图标 -->
-                <svg v-else-if="category.icon === 'devops'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-                </svg>
-                <!-- 工具图标 -->
-                <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="3"/><path d="M12 1v2"/><path d="M12 21v2"/><path d="M4.22 4.22l1.42 1.42"/><path d="M18.36 18.36l1.42 1.42"/><path d="M2 12h2"/><path d="M20 12h2"/>
-                </svg>
-              </span>
               <h3 class="skill-category-name">{{ category.name }}</h3>
-              <span class="skill-category-count">{{ category.skills.length }}</span>
             </div>
             <div class="skill-items">
-              <span class="skill-item" v-for="skill in category.skills" :key="skill">
-                <span class="skill-dot"></span>
-                {{ skill }}
-              </span>
+              <span class="skill-item" v-for="skill in category.skills" :key="skill">{{ skill }}</span>
             </div>
           </div>
         </div>
@@ -94,20 +78,17 @@
     <!-- 时间线 -->
     <section class="timeline-section">
       <div class="container">
-        <h2 class="section-title">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          历程
-        </h2>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p v-if="!isResumeMode" class="section-eyebrow">02 / JOURNEY</p>
+            <h2 class="section-title">历程</h2>
+          </div>
+          <span v-if="!isResumeMode" class="section-meta">{{ aboutTimeline.length }} MOMENTS</span>
+        </div>
         <div class="timeline">
           <div class="timeline-item" v-for="(item, index) in aboutTimeline" :key="index">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-              <span class="timeline-year">{{ item.year }}</span>
-              <p class="timeline-text">{{ item.event }}</p>
-            </div>
+            <span class="timeline-year">{{ item.year }}</span>
+            <p class="timeline-text">{{ item.event }}</p>
           </div>
         </div>
       </div>
@@ -116,52 +97,39 @@
     <!-- 项目经历 -->
     <section class="projects-section">
       <div class="container">
-        <h2 class="section-title">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-          </svg>
-          项目经历
-        </h2>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p v-if="!isResumeMode" class="section-eyebrow">03 / EXPERIENCE</p>
+            <h2 class="section-title">项目经历</h2>
+          </div>
+          <span v-if="!isResumeMode" class="section-meta">{{ projects.length }} PROJECTS</span>
+        </div>
         <p class="project-disclaimer">以下均为公司非保密项目，项目名称、图标等信息均为对外开放网站获得，不涉及不透露公司保密信息、甲方敏感信息</p>
         <div class="projects-list">
           <div class="project-item" v-for="(project, index) in visibleProjects" :key="index">
             <div class="project-timeline">
-              <span class="project-period">{{ project.startDate }} ~ {{ project.endDate }}</span>
-            </div>
-            <div class="project-image-col">
-              <img v-if="project.image" :src="project.image" :alt="project.name" class="project-thumb" />
-              <div v-else class="project-thumb-placeholder" :style="{ background: getGradient(index) }">
-                <span class="project-thumb-initial">{{ project.name[0] }}</span>
-              </div>
+              <span class="project-period">{{ isResumeMode ? `${project.startDate} ~ ${project.endDate}` : formatPeriod(project.startDate, project.endDate) }}</span>
+              <span v-if="!isResumeMode" class="project-role-inline">{{ project.role }}</span>
             </div>
             <div class="project-detail">
               <h3 class="project-name">{{ project.name }}</h3>
               <span class="project-role">{{ project.role }}</span>
-              <div class="project-meta" v-if="project.acceptance || project.userBase">
-                <span v-if="project.acceptance" class="project-meta-item acceptance">
-                  <span class="meta-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                  </span>
-                  <span class="meta-label">验收情况</span>
-                  <span class="meta-value" :class="{ accepted: project.acceptance.includes('已验收') }">{{ project.acceptance }}</span>
-                </span>
-                <span v-if="project.userBase" class="project-meta-item users">
-                  <span class="meta-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16c0-2.2-1.8-4-4-4s-4 1.8-4 4"/><circle cx="12" cy="9" r="3"/></svg>
-                  </span>
-                  <span class="meta-label">用户基数</span>
-                  <span class="meta-value">{{ project.userBase }}</span>
-                </span>
-              </div>
-              <p class="project-desc" v-html="formatDescription(project.description)"></p>
+              <p v-if="project.acceptance || project.userBase" class="project-meta-text">
+                <template v-if="project.acceptance">验收情况：{{ project.acceptance }}</template>
+                <template v-if="project.acceptance && project.userBase">
+                  <span v-if="isResumeMode"> · </span>
+                  <span v-else class="project-meta-gap"></span>
+                </template>
+                <template v-if="project.userBase">用户基数：{{ project.userBase }}</template>
+              </p>
+              <p class="project-desc" v-html="isResumeMode ? formatDescription(project.description) : formatProjectDescription(project.description)"></p>
               <div class="project-tags" v-if="project.tags && project.tags.length">
                 <span class="project-tag" v-for="tag in project.tags" :key="tag">{{ tag }}</span>
               </div>
             </div>
-
           </div>
         </div>
-        <button v-if="projects.length > 2" class="projects-expand-btn" @click="showAllProjects = !showAllProjects">
+        <button v-if="projects.length > 2" class="projects-expand-btn" :class="{ expanded: showAllProjects }" @click="showAllProjects = !showAllProjects">
           {{ showAllProjects ? '收起' : '展开更多' }}
           <svg class="expand-arrow" :class="{ expanded: showAllProjects }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"/>
@@ -173,13 +141,13 @@
     <!-- 自研项目 -->
     <section class="self-projects-section">
       <div class="container">
-        <h2 class="section-title">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="16 18 22 12 16 6"/>
-            <polyline points="8 6 2 12 8 18"/>
-          </svg>
-          自研项目
-        </h2>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p v-if="!isResumeMode" class="section-eyebrow">04 / SIDE PROJECTS</p>
+            <h2 class="section-title">自研项目</h2>
+          </div>
+          <span v-if="!isResumeMode" class="section-meta">{{ String(selfProjects.length).padStart(2, '0') }} ITEMS</span>
+        </div>
         <div class="self-projects-grid">
           <div class="self-project-card" v-for="(project, index) in selfProjects" :key="index">
             <div class="self-project-icon" v-if="project.icon">
@@ -192,7 +160,7 @@
                 <polyline points="8 6 2 12 8 18"/>
               </svg>
             </div>
-            <h3 class="self-project-name">{{ project.name }}</h3>
+            <h3 class="self-project-name">{{ isResumeMode ? project.name : formatProjectName(project.name) }}</h3>
             <p class="self-project-desc" v-html="formatDescription(project.description)"></p>
             <div class="self-project-tags" v-if="project.tags && project.tags.length">
               <span class="self-project-tag" v-for="tag in project.tags" :key="tag">{{ tag }}</span>
@@ -221,13 +189,12 @@
     <!-- 联系方式 -->
     <section v-if="!isResumeMode" class="contact-section">
       <div class="container">
-        <h2 class="section-title">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-            <polyline points="22,6 12,13 2,6"/>
-          </svg>
-          联系我
-        </h2>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p class="section-eyebrow">05 / CONTACT</p>
+            <h2 class="section-title">联系我</h2>
+          </div>
+        </div>
         <div class="contact-cards">
           <a v-if="aboutInfo.email" :href="'mailto:' + aboutInfo.email" class="contact-card">
             <div class="contact-icon">
@@ -236,8 +203,9 @@
                 <polyline points="22,6 12,13 2,6"/>
               </svg>
             </div>
-            <span class="contact-label">邮箱</span>
+            <span class="contact-label">EMAIL</span>
             <span class="contact-value">{{ aboutInfo.email }}</span>
+            <span class="contact-note">邮件优先，通常一个工作日内回复</span>
           </a>
           <div class="contact-card clickable" @click="showWechatQR = true">
             <div class="contact-icon">
@@ -245,8 +213,9 @@
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
               </svg>
             </div>
-            <span class="contact-label">微信</span>
-            <span class="contact-value">扫码添加</span>
+            <span class="contact-label">WECHAT</span>
+            <span class="contact-value">微信扫码添加</span>
+            <span class="contact-note">扫码后请备注来意</span>
           </div>
           <a v-if="aboutInfo.github" :href="aboutInfo.github" target="_blank" class="contact-card">
             <div class="contact-icon">
@@ -254,8 +223,9 @@
                 <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
               </svg>
             </div>
-            <span class="contact-label">GitHub</span>
-            <span class="contact-value">{{ aboutInfo.github.replace('https://github.com/', '@') }}</span>
+            <span class="contact-label">GITHUB</span>
+            <span class="contact-value">{{ githubHandle }}</span>
+            <span class="contact-note">lab-projects</span>
           </a>
         </div>
       </div>
@@ -286,11 +256,11 @@
 </template>
 
 <script setup>
-import Navbar from './Navbar.vue'
-import BgScenery from './BgScenery.vue'
-import Footer from './Footer.vue'
+import Navbar from '../component/Navbar.vue'
+import BgScenery from '../component/BgScenery.vue'
+import Footer from '../component/Footer.vue'
 import { ref, computed, onMounted } from 'vue'
-import { api } from '../api/article'
+import { api } from '../../api/article'
 
 const showWechatQR = ref(false)
 const isResumeMode = ref(false)
@@ -306,6 +276,15 @@ const formatDescription = (text) => {
   const withBreaks = escaped.replace(/\n/g, '<br>')
   const withHighlights = withBreaks.replace(/\*\*(.+?)\*\*/g, '<strong class="highlight">$1</strong>')
   return withHighlights
+}
+
+const formatPeriod = (start, end) => {
+  const normalize = (value) => (value || '').replace(/-/g, '.')
+  return [normalize(start), normalize(end)].filter(Boolean).join(' ~ ')
+}
+
+const formatProjectDescription = (text) => {
+  return formatDescription(text).replace(/<\/strong>\s*[：:]/g, '</strong>')
 }
 
 // 博主基础信息
@@ -325,17 +304,12 @@ const aboutTimeline = ref([])
 const projects = ref([])
 const showAllProjects = ref(false)
 const visibleProjects = computed(() => showAllProjects.value ? projects.value : projects.value.slice(0, 2))
-
-const gradients = [
-  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-  'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
-]
-
-const getGradient = (index) => gradients[index % gradients.length]
+const totalSkillCount = computed(() => aboutSkillCategories.value.reduce((sum, cat) => sum + cat.skills.length, 0))
+const githubHandle = computed(() => {
+  const github = aboutInfo.value.github || ''
+  const match = github.match(/github\.com\/([^/?#]+)/i)
+  return match ? `@${match[1]}` : github
+})
 
 const selfProjects = ref([])
 
@@ -349,6 +323,11 @@ const toArray = (val) => {
 const isImageUrl = (val) => {
   if (!val || typeof val !== 'string') return false
   return /^https?:\/\//.test(val) || /\.(png|jpg|jpeg|gif|svg|webp)(\?.*)?$/i.test(val)
+}
+
+const formatProjectName = (name) => {
+  if (!name) return ''
+  return name.replace(/([A-Za-z])([\u4e00-\u9fa5])/g, '$1 $2')
 }
 
 const loadAboutMe = async () => {
@@ -1843,6 +1822,643 @@ const handleNavigate = (menu) => {
   .resume-mode {
     background: #fff !important;
     padding: 0 !important;
+  }
+}
+
+/* ===== 普通模式：参考图版式覆盖（不影响简历模式与主题配色） ===== */
+.about-page:not(.resume-mode) .container {
+  max-width: 1120px;
+}
+
+.about-page:not(.resume-mode) .about-hero {
+  padding: 96px 0 56px;
+}
+
+.about-page:not(.resume-mode) .about-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.about-page:not(.resume-mode) .page-eyebrow,
+.about-page:not(.resume-mode) .section-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .mode-switch-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.about-page:not(.resume-mode) .mode-switch-link:hover {
+  color: var(--accent-primary);
+}
+
+.about-page:not(.resume-mode) .about-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.about-page:not(.resume-mode) .about-avatar {
+  flex-shrink: 0;
+}
+
+.about-page:not(.resume-mode) .avatar-ring {
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .status-dot {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .about-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.about-page:not(.resume-mode) .about-name {
+  margin: 0 0 22px;
+  font-size: clamp(32px, 3.4vw, 40px);
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .about-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-page:not(.resume-mode) .about-title,
+.about-page:not(.resume-mode) .about-work-time,
+.about-page:not(.resume-mode) .about-bio {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .meta-label {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .meta-value {
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .skills-section .container,
+.about-page:not(.resume-mode) .timeline-section .container,
+.about-page:not(.resume-mode) .projects-section .container,
+.about-page:not(.resume-mode) .self-projects-section .container,
+.about-page:not(.resume-mode) .contact-section .container {
+  padding-top: 38px;
+  border-top: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .skills-section,
+.about-page:not(.resume-mode) .timeline-section,
+.about-page:not(.resume-mode) .projects-section,
+.about-page:not(.resume-mode) .self-projects-section {
+  padding-bottom: 56px;
+}
+
+.about-page:not(.resume-mode) .contact-section {
+  padding-bottom: 88px;
+}
+
+.about-page:not(.resume-mode) .section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.about-page:not(.resume-mode) .section-heading-text {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+
+.about-page:not(.resume-mode) .section-eyebrow {
+  flex: 0 1 auto;
+  min-width: 110px;
+  white-space: nowrap;
+}
+
+.about-page:not(.resume-mode) .section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .section-title svg {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .section-meta {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 56px;
+  row-gap: 32px;
+}
+
+.about-page:not(.resume-mode) .skill-category {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.about-page:not(.resume-mode) .skill-category::before {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .skill-category:hover {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.about-page:not(.resume-mode) .skill-category-header {
+  display: block;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .skill-category-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .skill-items {
+  gap: 8px;
+}
+
+.about-page:not(.resume-mode) .skill-item {
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.about-page:not(.resume-mode) .skill-dot {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .skill-item:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--bg-secondary);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .timeline {
+  padding-left: 0;
+}
+
+.about-page:not(.resume-mode) .timeline::before {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .timeline-item {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .timeline-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.about-page:not(.resume-mode) .timeline-year {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .timeline-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .projects-section .section-meta {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .project-disclaimer {
+  margin: 0 0 20px;
+  padding: 0;
+  background: transparent;
+  border-left: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .project-item {
+  display: block;
+  padding: 26px 0 30px;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 0;
+  border-left: 0;
+}
+
+.about-page:not(.resume-mode) .project-item:last-child {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .project-item::before {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .project-timeline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: auto;
+  padding-top: 0;
+}
+
+.about-page:not(.resume-mode) .project-period,
+.about-page:not(.resume-mode) .project-role-inline {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.about-page:not(.resume-mode) .project-detail {
+  margin-top: 16px;
+}
+
+.about-page:not(.resume-mode) .project-name {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.about-page:not(.resume-mode) .project-role {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .project-meta-text {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .project-meta-gap {
+  display: inline-block;
+  width: 24px;
+}
+
+.about-page:not(.resume-mode) .project-desc {
+  margin: 20px 0 0;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .project-desc :deep(.highlight) {
+  display: inline-block;
+  min-width: 76px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.about-page:not(.resume-mode) .project-tags {
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.about-page:not(.resume-mode) .project-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.about-page:not(.resume-mode) .project-tag:hover {
+  background: transparent;
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .projects-expand-btn {
+  justify-content: flex-start;
+  width: auto;
+  gap: 0;
+  margin-top: 26px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .projects-expand-btn::before,
+.about-page:not(.resume-mode) .projects-expand-btn::after {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .expand-arrow {
+  display: block;
+  align-self: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  color: currentColor;
+}
+
+.about-page:not(.resume-mode) .projects-expand-btn:hover {
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .self-projects-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px;
+}
+
+.about-page:not(.resume-mode) .self-project-card {
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  background: transparent;
+}
+
+.about-page:not(.resume-mode) .self-project-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.about-page:not(.resume-mode) .self-project-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.about-page:not(.resume-mode) .self-project-icon-img {
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.about-page:not(.resume-mode) .self-project-name {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.about-page:not(.resume-mode) .self-project-desc {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.about-page:not(.resume-mode) .self-project-tags {
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.about-page:not(.resume-mode) .self-project-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.about-page:not(.resume-mode) .self-project-links {
+  justify-content: flex-start;
+  gap: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-page:not(.resume-mode) .self-project-link {
+  gap: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .self-project-link svg {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .self-project-link::after {
+  content: '→';
+  margin-left: 6px;
+  font-size: 12px;
+}
+
+.about-page:not(.resume-mode) .self-project-link:hover {
+  color: var(--text-primary);
+}
+
+.about-page:not(.resume-mode) .contact-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border-color);
+}
+
+.about-page:not(.resume-mode) .contact-card {
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-decoration: none;
+}
+
+.about-page:not(.resume-mode) .contact-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.about-page:not(.resume-mode) .contact-icon {
+  display: none;
+}
+
+.about-page:not(.resume-mode) .contact-label {
+  align-self: flex-start;
+  margin-bottom: 16px;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.about-page:not(.resume-mode) .contact-value {
+  align-self: flex-start;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.about-page:not(.resume-mode) .contact-note {
+  align-self: flex-start;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.resume-mode .about-meta .meta-label {
+  display: none;
+}
+
+.resume-mode .about-meta .meta-value,
+.resume-mode .project-meta-text {
+  color: var(--resume-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .about-page:not(.resume-mode) .about-hero {
+    padding: 76px 0 44px;
+  }
+
+  .about-page:not(.resume-mode) .about-page-head {
+    margin-bottom: 28px;
+  }
+
+  .about-page:not(.resume-mode) .about-card {
+    gap: 18px;
+  }
+
+  .about-page:not(.resume-mode) .avatar-ring {
+    width: 72px;
+    height: 72px;
+  }
+
+  .about-page:not(.resume-mode) .about-name {
+    margin-bottom: 16px;
+    font-size: 30px;
+  }
+
+  .about-page:not(.resume-mode) .about-title,
+  .about-page:not(.resume-mode) .about-work-time,
+  .about-page:not(.resume-mode) .about-bio {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .about-page:not(.resume-mode) .section-eyebrow {
+    min-width: 88px;
+    letter-spacing: 1.2px;
+  }
+
+  .about-page:not(.resume-mode) .section-heading-text {
+    gap: 10px;
+  }
+
+  .about-page:not(.resume-mode) .section-title {
+    font-size: 18px;
+  }
+
+  .about-page:not(.resume-mode) .skills-grid {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+
+  .about-page:not(.resume-mode) .timeline-item {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .about-page:not(.resume-mode) .project-timeline {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .about-page:not(.resume-mode) .project-period,
+  .about-page:not(.resume-mode) .project-role-inline {
+    white-space: normal;
+  }
+
+  .about-page:not(.resume-mode) .project-desc :deep(.highlight) {
+    min-width: 68px;
+  }
+
+  .about-page:not(.resume-mode) .self-projects-grid,
+  .about-page:not(.resume-mode) .contact-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .about-page:not(.resume-mode) .contact-card + .contact-card {
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
   }
 }
 </style>

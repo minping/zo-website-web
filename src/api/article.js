@@ -61,33 +61,34 @@ const uploadRequest = async (path, formData) => {
 
 // API 接口
 export const api = {
-  // 获取所有文章（含草稿及非公开文章，index 端检索用）
-  // 接口返回 { key: [articles...] } 结构，key 为标签名
+  // 获取所有文章（index 端）
+  // 新接口返回扁平数组：data: [{ zo_website_article_id, title, tag_value, tag_text, ... }]
+  // 兼容旧结构 { 标签名: [articles...] }
   async getAllArticles() {
     const res = await request(API_PATHS.allArticles)
-    // 接口可能返回 { data: { tag1: [...], tag2: [...] } } 或直接返回 { tag1: [...], ... }
     const raw = res.data || res
+    const normalize = (item, fallbackTag) => ({
+      id: item.zo_website_article_id,
+      title: item.title,
+      content: item.content,
+      tagValue: item.tag_value || fallbackTag || '',
+      tag: item.tag_text || fallbackTag || '',
+      author: item.author_name,
+      date: item.publish_time || item.create_time,
+      readTime: item.recommend_read_time,
+      gradient: item.cover_gradient,
+      desc: item.summary,
+      status: Number(item.status_value) === 1 ? 'published' : 'draft',
+      likes: item.like_count,
+      views: item.view_count
+    })
     const list = []
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    if (Array.isArray(raw)) {
+      raw.forEach(item => list.push(normalize(item)))
+    } else if (raw && typeof raw === 'object') {
       Object.entries(raw).forEach(([tagName, articles]) => {
         if (Array.isArray(articles)) {
-          articles.forEach(item => {
-            list.push({
-              id: item.zo_website_article_id,
-              title: item.title,
-              content: item.content,
-              tagValue: item.tag_value || tagName,
-              tag: item.tag_text || tagName,
-              author: item.author_name,
-              date: item.publish_time,
-              readTime: item.recommend_read_time,
-              gradient: item.cover_gradient,
-              desc: item.summary,
-              status: item.status_value === 1 ? 'published' : 'draft',
-              likes: item.like_count,
-              views: item.view_count
-            })
-          })
+          articles.forEach(item => list.push(normalize(item, tagName)))
         }
       })
     }

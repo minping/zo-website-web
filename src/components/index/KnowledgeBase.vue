@@ -17,8 +17,8 @@
 </template>
 
 <script setup>
-import Navbar from './Navbar.vue'
-import BgScenery from './BgScenery.vue'
+import Navbar from '../component/Navbar.vue'
+import BgScenery from '../component/BgScenery.vue'
 import MindMap from './MindMap.vue'
 </script>
 
@@ -30,6 +30,8 @@ import MindMap from './MindMap.vue'
   padding-top: 64px;
   display: flex;
   flex-direction: column;
+  color: var(--text-primary);
+  background: var(--bg-primary);
 }
 
 .bg-glow {
@@ -37,8 +39,8 @@ import MindMap from './MindMap.vue'
   width: 600px;
   height: 600px;
   border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.3;
+  filter: blur(140px);
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
@@ -70,5 +72,38 @@ import MindMap from './MindMap.vue'
   flex: 1;
   height: auto;
   min-height: 0;
+  color: var(--text-primary);
+}
+
+/* 覆盖 MindMap 内联写死的节点配色，使其跟随当前主题 */
+.kb-main :deep(.mm-node.root) {
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)) !important;
+  border-color: var(--border-color);
+  box-shadow: 0 10px 26px var(--accent-glow);
+}
+
+.kb-main :deep(.mm-node.root .mm-dot) {
+  background: var(--accent-secondary);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.kb-main :deep(.mm-node.branch) {
+  border-color: var(--border-color);
+}
+
+.kb-main :deep(.mm-count) {
+  background: var(--accent-glow);
+  color: var(--text-secondary);
+}
+
+.kb-main :deep(.mm-node.leaf) {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+
+.kb-main :deep(.mm-node.leaf:hover) {
+  box-shadow: 0 8px 18px var(--accent-glow);
 }
 </style>

@@ -47,29 +47,6 @@
       </svg>
     </template>
 
-    <!-- ======== 复古：暖阳 · 山丘 · 热气球 ======== -->
-    <template v-else-if="theme === 'retro'">
-      <svg class="art-svg art-retro-sun" viewBox="0 0 120 120">
-        <circle cx="60" cy="60" r="24" style="fill:var(--accent-primary);opacity:.5"/>
-        <path d="M60 14 V30 M60 90 V106 M14 60 H30 M90 60 H106 M28 28 L38 38 M82 82 L92 92 M92 28 L82 38 M38 82 L28 92" style="stroke:var(--accent-primary);stroke-width:4;stroke-linecap:round;opacity:.6"/>
-      </svg>
-      <svg class="art-svg art-cloud art-drift" viewBox="0 0 120 40">
-        <ellipse cx="34" cy="27" rx="30" ry="13"/>
-        <ellipse cx="66" cy="20" rx="26" ry="15"/>
-        <ellipse cx="94" cy="29" rx="20" ry="10"/>
-      </svg>
-      <svg class="art-svg art-hills art-retro-hills" viewBox="0 0 1440 200" preserveAspectRatio="none">
-        <path d="M0 200 V140 Q200 60 420 130 T820 110 T1220 130 T1440 100 V200 Z" style="fill:var(--accent-primary);opacity:.18"/>
-        <path d="M0 200 V170 Q260 110 520 165 T1040 150 T1440 165 V200 Z" style="fill:var(--accent-primary);opacity:.12"/>
-      </svg>
-      <svg class="art-svg art-balloon art-floaty" viewBox="0 0 90 120">
-        <ellipse cx="45" cy="42" rx="27" ry="34" style="fill:var(--accent-primary);opacity:.42"/>
-        <path d="M45 74 L32 86 L58 86 Z" style="fill:var(--accent-secondary);opacity:.55"/>
-        <path d="M45 88 L45 104" style="stroke:var(--text-muted);stroke-width:2;fill:none;opacity:.7"/>
-        <path d="M45 100 L28 116 M45 100 L63 116 M45 100 L41 118" style="stroke:var(--text-muted);stroke-width:1.5;fill:none;opacity:.55"/>
-      </svg>
-    </template>
-
     <!-- ======== 森林：树木 · 云 · 落叶 ======== -->
     <template v-else-if="theme === 'forest'">
       <svg class="art-svg art-cloud art-drift" viewBox="0 0 120 44">
@@ -154,7 +131,7 @@
     </template>
 
     <!-- ======== 粉系少女：彩虹 · 云 · 飘浮爱心 · 糖果星星 · 波浪 ======== -->
-    <template v-else-if="theme === 'pink'">
+    <template v-else>
       <svg class="art-svg art-cloud art-cloud-cream art-drift" viewBox="0 0 120 44">
         <ellipse cx="32" cy="30" rx="27" ry="14"/>
         <ellipse cx="62" cy="22" rx="25" ry="16"/>
@@ -193,32 +170,12 @@
         <path d="M0 70 V36 Q120 8 240 36 T480 36 T720 36 T960 36 T1200 36 T1440 36 V70 Z" style="fill:var(--accent-secondary);opacity:.24"/>
       </svg>
     </template>
-
-    <!-- ======== 云墨：远山 · 飞鸟 · 日 ======== -->
-    <template v-else>
-      <span class="art art-ink-sun"></span>
-      <svg class="art-svg art-ink-mountain" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 300 V210 L260 90 L470 230 L720 150 L950 250 L1230 120 L1440 240 V300 Z" style="fill:var(--text-secondary);opacity:.3"/>
-        <path d="M0 300 V250 L420 170 L760 260 L1120 190 L1440 260 V300 Z" style="fill:var(--text-secondary);opacity:.2"/>
-      </svg>
-      <svg class="art-svg art-bird art-b1" viewBox="0 0 60 30">
-        <path d="M4 20 Q16 8 30 16 M30 16 Q44 8 56 20" style="fill:none;stroke:var(--text-secondary);stroke-width:3;stroke-linecap:round;opacity:.6"/>
-      </svg>
-      <svg class="art-svg art-bird art-b2" viewBox="0 0 60 30">
-        <path d="M4 20 Q16 8 30 16 M30 16 Q44 8 56 20" style="fill:none;stroke:var(--text-secondary);stroke-width:3;stroke-linecap:round;opacity:.45"/>
-      </svg>
-      <svg class="art-svg art-boat art-floaty" viewBox="0 0 90 60">
-        <path d="M8 40 Q45 56 84 40 L78 48 Q45 58 12 48 Z" style="fill:var(--text-secondary);opacity:.55"/>
-        <path d="M45 42 V6" style="stroke:var(--text-secondary);stroke-width:2.5;opacity:.55"/>
-        <path d="M45 8 L72 34 L45 30 Z" style="fill:var(--text-secondary);opacity:.38"/>
-      </svg>
-    </template>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useTheme } from '../composables/useTheme'
+import { useTheme } from '../../composables/useTheme'
 
 const { theme } = useTheme()
 
@@ -355,14 +312,9 @@ const themeClass = computed(() => `theme-${theme.value}`)
   animation-delay: .6s;
 }
 
-/* 气球 / 扁舟 漂浮 */
+/* 气球 漂浮 */
 .art-balloon {
   width: 60px;
-}
-.art-boat {
-  bottom: 16px;
-  left: 7%;
-  width: 92px;
 }
 
 .art-floaty {
@@ -377,18 +329,6 @@ const themeClass = computed(() => `theme-${theme.value}`)
   bottom: 0;
   width: 100%;
   height: 240px;
-}
-
-.art-retro-hills {
-  height: 210px;
-}
-
-/* 复古太阳 */
-.art-retro-sun {
-  top: 60px;
-  right: 10%;
-  width: 64px;
-  animation: sunBreath 6s ease-in-out infinite;
 }
 
 /* 山（深色） */
@@ -472,14 +412,6 @@ const themeClass = computed(() => `theme-${theme.value}`)
   height: 230px;
 }
 
-/* 水墨山 */
-.art-ink-mountain {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 270px;
-}
-
 /* ========== 粉系少女专属 ========== */
 
 /* 奶油白云：比通用云更白更实，贴涂鸦感 */
@@ -540,34 +472,6 @@ const themeClass = computed(() => `theme-${theme.value}`)
 .art-wave-mint { height: 88px; }
 .art-wave-pink { height: 62px; }
 
-/* 水墨红日 */
-.art-ink-sun {
-  top: 100px;
-  right: 12%;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  opacity: .85;
-  animation: sunBreath 6s ease-in-out infinite;
-}
-
-/* 飞鸟（云墨） */
-.art-bird {
-  width: 42px;
-}
-.art-b1 {
-  top: 150px;
-  right: 34%;
-  animation: birdGlide 7s ease-in-out infinite alternate;
-}
-.art-b2 {
-  top: 190px;
-  right: 27%;
-  width: 30px;
-  animation: birdGlide 9s ease-in-out infinite alternate-reverse;
-}
-
 /* ========== 动画 ========== */
 @keyframes driftX {
   from { transform: translateX(0); }
@@ -605,19 +509,12 @@ const themeClass = computed(() => `theme-${theme.value}`)
   100% { transform: translate(46px, 120px) rotate(240deg); opacity: 0; }
 }
 
-@keyframes birdGlide {
-  from { transform: translate(0, 0); }
-  to   { transform: translate(34px, -16px); }
-}
-
 /* 窄屏弱化装饰，避免干扰正文 */
 @media (max-width: 900px) {
   .bg-scenery { height: 380px; }
-  .art-leaf, .art-leaf2, .art-d2, .art-b2 { display: none; }
+  .art-leaf, .art-leaf2, .art-d2 { display: none; }
   .art-heart-s, .art-star-cream.p2 { display: none; }
   .art-sun, .art-moon { top: 92px; right: 7%; width: 38px; height: 38px; }
-  .art-retro-sun { top: 74px; right: 7%; width: 46px; }
-  .art-ink-sun { top: 104px; right: 7%; width: 36px; height: 36px; }
   .art-cyber-moon { top: 80px; right: 6%; width: 88px; height: 88px; }
   .art-heart-l { top: 100px; right: 7%; width: 28px; }
   .art-rainbow { width: 110px; top: 96px; }
@@ -625,11 +522,11 @@ const themeClass = computed(() => `theme-${theme.value}`)
 
 @media (max-width: 640px) {
   .bg-scenery { height: 300px; opacity: .72; }
-  .art-hills, .art-grass, .art-retro-hills { height: 120px; }
+  .art-hills, .art-grass { height: 120px; }
   .art-pine { width: 52px; }
   .art-windmill { width: 76px; right: 5%; }
   .art-balloon { width: 46px; }
-  .art-city, .art-ink-mountain, .art-mountains { height: 170px; }
+  .art-city, .art-mountains { height: 170px; }
   .art-wave-mint { height: 56px; }
   .art-wave-pink { height: 40px; }
   .art-rainbow { width: 90px; top: 84px; }

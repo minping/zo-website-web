@@ -37,23 +37,26 @@
         </div>
 
         <article v-else class="article-container">
+          <!-- 面包屑 -->
+          <nav class="article-breadcrumb" aria-label="面包屑">
+            <button type="button" @click="goBackToList">文章</button>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{{ article.title }}</span>
+          </nav>
+
           <!-- 文章头部 -->
           <header class="article-header">
+            <p class="article-eyebrow">JOURNAL / NO. {{ articleNumber }}</p>
             <h1 class="article-title">{{ article.title }}</h1>
             <p class="article-desc">{{ article.desc }}</p>
             <div class="article-info-row">
-              <div class="article-tag" :style="{ background: article.tagColor }">
+              <span class="article-date">{{ formatArticleDate(articleDateTime) }}</span>
+              <span class="meta-dot">·</span>
+              <span class="article-time">{{ formatArticleTime(articleDateTime) }}</span>
+              <span class="article-read">{{ article.readTime }} 分钟阅读</span>
+              <span class="article-tag" :style="{ '--tag-color': article.tagColor || '#3b82f6' }">
                 {{ article.tag }}
-              </div>
-              <div class="article-meta">
-                <div class="article-author">
-                  <span class="author-name">{{ article.author }}</span>
-                </div>
-                <span class="meta-divider">|</span>
-                <span class="article-date">{{ article.date }}</span>
-                <span class="meta-divider">|</span>
-                <span class="article-read">{{ article.readTime }} 分钟阅读</span>
-              </div>
+              </span>
             </div>
           </header>
 
@@ -64,65 +67,61 @@
 
           <!-- 文章正文 -->
           <div class="article-body" :class="{ 'no-toc': toc.length === 0 }">
-            <!-- 目录侧边栏 -->
+            <div class="article-content">
+              <template v-for="(segment, index) in contentSegments" :key="index">
+                <CodeBlock
+                  v-if="segment.type === 'code'"
+                  :code="segment.code"
+                  :language="segment.language"
+                />
+                <div v-else v-html="segment.html"></div>
+              </template>
+            </div>
+
+            <!-- 右侧目录与文章统计 -->
             <aside v-if="toc.length > 0" class="article-toc">
-              <div class="toc-container">
-                <div class="toc-header">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
-                  </svg>
-                  <span>目录</span>
-                </div>
-                <nav class="toc-nav">
-                  <a 
-                    v-for="item in toc" 
-                    :key="item.id"
-                    :href="'#' + item.id"
-                    class="toc-link"
-                    :class="{ 
-                      active: activeHeading === item.id,
-                      'toc-h2': item.level === 2,
-                      'toc-h3': item.level === 3,
-                      'toc-h4': item.level === 4,
-                      'toc-h5': item.level === 5,
-                      'toc-h6': item.level === 6
-                    }"
-                    @click.prevent="scrollToHeading(item.id)"
-                  >
-                    {{ item.text }}
-                  </a>
-                </nav>
+              <p class="section-eyebrow">CONTENTS / 目录</p>
+              <nav class="toc-nav">
+                <a
+                  v-for="item in toc"
+                  :key="item.id"
+                  :href="'#' + item.id"
+                  class="toc-link"
+                  :class="{
+                    active: activeHeading === item.id,
+                    'toc-h2': item.level === 2,
+                    'toc-h3': item.level === 3,
+                    'toc-h4': item.level === 4,
+                    'toc-h5': item.level === 5,
+                    'toc-h6': item.level === 6
+                  }"
+                  @click.prevent="scrollToHeading(item.id)"
+                >
+                  <span class="toc-text">{{ item.text }}</span>
+                </a>
+              </nav>
+              <div class="toc-stats">
+                <span>字数 {{ formattedWordCount }} · 约 {{ article.readTime }} 分钟</span>
               </div>
             </aside>
-
-            <div class="article-content">
-              <div v-html="articleContent"></div>
-            </div>
             
             <!-- 文章推荐侧边栏 -->
             <aside class="article-sidebar">
               <div class="sidebar-section">
-                <div class="sidebar-header">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>  
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                  </svg>
-                  <span>相关推荐</span>
+                <div class="related-header">
+                  <div class="related-heading">
+                    <p class="related-eyebrow">RELATED / READING</p>
+                    <h3 class="related-title">相关推荐</h3>
+                  </div>
+                  <span class="related-count">{{ String(visibleRelatedArticles.length).padStart(2, '0') }} ITEMS</span>
                 </div>
-                <div v-if="relatedArticles.length > 0" class="related-list">
-                  <div 
-                    v-for="item in relatedArticles" 
+                <div v-if="visibleRelatedArticles.length > 0" class="related-list">
+                  <div
+                    v-for="item in visibleRelatedArticles"
                     :key="item.id"
                     class="related-item"
                     @click="goToArticle(item)"
                   >
-                    <div class="related-item-image" :style="{ background: item.gradient }">
-                      <span class="related-item-tag">{{ item.tag }}</span>
-                    </div>
                     <div class="related-item-content">
                       <h4 class="related-item-title">{{ item.title }}</h4>
                       <div class="related-item-meta">
@@ -130,6 +129,7 @@
                         <span class="related-views"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> {{ item.views || 0 }}</span>
                       </div>
                     </div>
+                    <span class="related-item-arrow" aria-hidden="true">→</span>
                   </div>
                 </div>
                 <div v-else class="related-empty">
@@ -285,12 +285,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { api } from '../api/article'
-import { API_BASE_URL } from '../config'
+import { api } from '../../api/article'
+import { API_BASE_URL } from '../../config'
 import { marked } from 'marked'
-import hljs from 'highlight.js'
-import Navbar from './Navbar.vue'
-import { useTheme } from '../composables/useTheme'
+import Navbar from '../component/Navbar.vue'
+import CodeBlock from '../component/CodeBlock.vue'
+import { useTheme } from '../../composables/useTheme'
 
 // 配置 marked 自定义渲染器
 const renderer = new marked.Renderer()
@@ -301,41 +301,7 @@ renderer.heading = function({ text, depth }) {
   return `<h${depth} id="${id}">${text}</h${depth}>`
 }
 
-renderer.code = function({ text, lang }) {
-  const language = lang || 'text'
-  const langLabel = language === 'text' ? '代码' : language.toUpperCase()
-  // 使用 highlight.js 高亮代码
-  let highlightedCode
-  try {
-    if (language && language !== 'text' && hljs.getLanguage(language)) {
-      highlightedCode = hljs.highlight(text, { language }).value
-    } else {
-      highlightedCode = hljs.highlightAuto(text).value
-    }
-  } catch (e) {
-    highlightedCode = text
-  }
-  return `
-    <div class="code-block">
-      <div class="code-header">
-        <div class="code-header-left">
-          <span class="file-icon"></span>
-          <span class="code-lang">${langLabel}</span>
-        </div>
-        <button class="copy-btn" onclick="copyCode(this)" data-code="${encodeURIComponent(text)}">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span>复制</span>
-        </button>
-      </div>
-      <div class="code-body">
-        <pre><code class="language-${language} hljs">${highlightedCode}</code></pre>
-      </div>
-    </div>
-  `
-}
+// 代码块由 CodeBlock.vue 单独渲染，marked 只负责普通 Markdown 片段
 marked.use({ renderer })
 
 // 高亮语法扩展：==文本== → <mark class="md-highlight">
@@ -377,6 +343,7 @@ const loading = ref(true)
 const error = ref(null)
 const activeHeading = ref('')
 const relatedArticles = ref([])
+const visibleRelatedArticles = computed(() => relatedArticles.value.slice(0, 5))
 const showBackTop = ref(false)
 const showShare = ref(false)
 const copySuccess = ref(false)
@@ -388,6 +355,38 @@ const currentImageAlt = ref('')
 const imageScale = ref(1)
 
 const article = ref({})
+
+// 页眉统计与编号
+const siteArticles = ref([])
+const siteTags = ref([])
+const siteArticleCount = computed(() => siteArticles.value.length)
+const siteTagCount = computed(() => siteTags.value.length)
+
+const articleNumber = computed(() => {
+  const index = siteArticles.value.findIndex(item => item.id === article.value.id)
+  return String(index >= 0 ? index + 1 : 1).padStart(3, '0')
+})
+
+// 详情接口可能只有日期，列表接口带完整时间，优先用列表数据补齐
+const articleDateTime = computed(() => {
+  const matched = siteArticles.value.find(item => item.id === article.value.id)
+  return matched?.date || article.value.date || article.value.createTime || ''
+})
+
+// 元信息：2026.11.26 · 19:51
+const formatArticleDate = (value) => String(value || '').slice(0, 10).replace(/-/g, '.')
+const formatArticleTime = (value) => String(value || '').slice(11, 16)
+
+// 正文字数：排除代码块与 Markdown 标记
+const wordCount = computed(() => {
+  const text = String(article.value.content || '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/~~~[\s\S]*?~~~/g, '')
+    .replace(/[#>*_`~\[\]]/g, '')
+    .replace(/\s/g, '')
+  return text.length
+})
+const formattedWordCount = computed(() => wordCount.value.toLocaleString('zh-CN'))
 
 // 附件列表
 const attachments = ref([])
@@ -474,12 +473,50 @@ const updateActiveHeading = () => {
   activeHeading.value = ''
 }
 
-// 获取文章内容（Markdown 渲染）
-const articleContent = computed(() => {
-  if (!article.value.content) return ''
-  // 使用 marked 直接渲染 Markdown 内容
-  return marked(article.value.content)
-})
+// 将 Markdown 拆成普通片段与代码块片段，代码块交给 CodeBlock.vue 渲染
+const splitArticleContent = (source) => {
+  const segments = []
+  const lines = String(source || '').split(/\r?\n/)
+  let markdownLines = []
+
+  const flushMarkdown = () => {
+    if (!markdownLines.length) return
+    const html = marked(markdownLines.join('\n'))
+    if (html.trim()) segments.push({ type: 'markdown', html })
+    markdownLines = []
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
+    const opening = trimmed.match(/^(`{3,}|~{3,})(.*)$/)
+    if (!opening) {
+      markdownLines.push(lines[i])
+      continue
+    }
+
+    flushMarkdown()
+    const marker = opening[1][0]
+    const minLength = opening[1].length
+    const language = opening[2].trim().split(/\s+/)[0] || 'text'
+    const codeLines = []
+    i++
+
+    while (i < lines.length) {
+      const closing = lines[i].trim()
+      const isClosing = closing.length >= minLength && [...closing].every((ch) => ch === marker)
+      if (isClosing) break
+      codeLines.push(lines[i])
+      i++
+    }
+
+    segments.push({ type: 'code', language, code: codeLines.join('\n') })
+  }
+
+  flushMarkdown()
+  return segments
+}
+
+const contentSegments = computed(() => splitArticleContent(article.value.content))
 
 // 获取文章详情
 const fetchArticle = async (id) => {
@@ -518,10 +555,32 @@ const fetchRelatedArticles = async (excludeId) => {
   }
 }
 
+// 获取站点文章与标签统计（同时用于生成文章编号）
+const fetchSiteStats = async () => {
+  try {
+    const [articlesRes, tagsRes] = await Promise.all([
+      api.getAllArticles(),
+      api.getIndexArticleTags()
+    ])
+    if (articlesRes.success || articlesRes.data) {
+      siteArticles.value = articlesRes.data || []
+    }
+    if (tagsRes.success || tagsRes.data) {
+      siteTags.value = tagsRes.data || []
+    }
+  } catch (err) {
+    console.warn('获取站点统计失败:', err)
+  }
+}
+
 // 跳转到文章详情
 const goToArticle = (item) => {
   router.push(`/article/${item.id}`)
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const goBackToList = () => {
+  router.push('/articles')
 }
 
 const toggleLike = async () => {
@@ -595,22 +654,6 @@ const handleKeyDown = (e) => {
   }
 }
 
-// 复制代码（全局函数供 onclick 调用）
-window.copyCode = (btn) => {
-  const encodedCode = btn.getAttribute('data-code')
-  const code = decodeURIComponent(encodedCode)
-  navigator.clipboard.writeText(code).then(() => {
-    const span = btn.querySelector('span')
-    const originalText = span.textContent
-    span.textContent = '已复制!'
-    btn.classList.add('copied')
-    setTimeout(() => {
-      span.textContent = originalText
-      btn.classList.remove('copied')
-    }, 2000)
-  })
-}
-
 // 返回上一次访问的页面
 const goBack = () => {
   if (window.history.length > 1) {
@@ -649,6 +692,7 @@ onMounted(() => {
   if (articleId) {
     fetchArticle(articleId)
   }
+  fetchSiteStats()
   window.addEventListener('scroll', handleScroll)
   document.addEventListener('click', handleDocumentClick)
   document.addEventListener('keydown', handleKeyDown)
@@ -756,15 +800,16 @@ onUnmounted(() => {
   z-index: 1;
 }
 
-/* 覆盖全局 .container 的宽度限制，让文章内容区更宽 */
+/* 参考图的阅读宽度：正文 + 右侧目录约 720px */
 .article-main .container {
-  max-width: 1600px;
+  max-width: 760px;
+  padding: 0 20px;
 }
 
 .article-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 40px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 .back-btn {
@@ -789,58 +834,97 @@ onUnmounted(() => {
 }
 
 /* 文章头部 */
-.article-header {
-  margin-bottom: 32px;
-}
-
-.article-tag {
-  display: inline-block;
-  padding: 6px 16px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: white;
-}
-
-.article-info-row {
+.article-breadcrumb {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 0;
+  gap: 8px;
+  margin-bottom: 42px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.article-breadcrumb button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.article-breadcrumb button:hover {
+  color: var(--accent-primary);
+}
+
+.breadcrumb-sep {
+  opacity: 0.5;
+}
+
+.breadcrumb-current {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.article-header {
+  margin-bottom: 48px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.article-eyebrow,
+.section-eyebrow {
+  margin: 0 0 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 .article-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.3;
-  margin-bottom: 16px;
-  letter-spacing: -0.02em;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin: 0 0 16px;
 }
 
 .article-desc {
   font-size: 0.95rem;
   color: var(--text-secondary);
   line-height: 1.7;
-  margin-bottom: 24px;
+  margin: 0 0 24px;
 }
 
-.article-meta {
+.article-info-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
 }
 
-.article-author {
-  display: flex;
+.meta-dot {
+  opacity: 0.55;
+}
+
+.article-read {
+  margin-left: 8px;
+}
+
+.article-tag {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.meta-divider {
-  color: var(--border-color);
+  padding: 4px 10px;
+  border: 1px solid var(--tag-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
 }
 
 /* 文章封面 */
@@ -864,99 +948,128 @@ onUnmounted(() => {
   background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
 }
 
-/* 文章内容 */
+/* 文章内容：正文 + 右侧目录 */
 .article-body {
   display: grid;
-  grid-template-columns: 200px 1fr 240px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  column-gap: 40px;
+  row-gap: 48px;
   justify-content: center;
   margin-bottom: 48px;
   min-height: 60vh;
 }
 
-/* 无目录时去除左侧 200px 列 */
 .article-body.no-toc {
-  grid-template-columns: 1fr 240px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* 文章推荐侧边栏 */
+.article-content {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.article-toc {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* 相关推荐放在正文列下方，不占用右侧目录列 */
 .article-sidebar {
-  position: sticky;
-  top: 100px;
-  height: fit-content;
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
+  grid-column: 1;
+  grid-row: 2;
+  position: static;
+  max-height: none;
+  overflow: visible;
+  min-width: 0;
 }
 
 .sidebar-section {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 16px;
+  padding: 30px 0 0;
+  border-top: 1px solid var(--border-color);
+  background: transparent;
+  border-radius: 0;
 }
 
-.sidebar-header {
+.related-header {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.sidebar-header svg {
-  color: var(--accent-primary);
+.related-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+}
+
+.related-eyebrow {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.related-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.related-count {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .related-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
 .related-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 24px 0;
+  border-top: 1px solid var(--border-color);
   color: var(--text-muted);
   font-size: 0.85rem;
+  text-align: center;
 }
 
 .related-item {
   display: flex;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 24px 18px 0;
+  border-top: 1px solid var(--border-color);
   cursor: pointer;
-  padding: 8px;
-  margin: -8px;
-  border-radius: 8px;
-  transition: background 0.2s;
+  transition: color 0.2s;
 }
 
-.related-item:hover {
-  background: var(--accent-glow);
+.related-item:last-child {
+  border-bottom: 1px solid var(--border-color);
 }
 
-.related-item-image {
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
-  flex-shrink: 0;
-  position: relative;
+.related-item-arrow {
+  align-self: center;
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: color 0.2s;
 }
 
-.related-item-tag {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  background: rgba(0, 0, 0, 0.5);
-  color: white;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 0.65rem;
+.related-item:hover .related-item-title,
+.related-item:hover .related-item-arrow {
+  color: var(--accent-primary);
 }
 
 .related-item-content {
@@ -965,22 +1078,23 @@ onUnmounted(() => {
 }
 
 .related-item-title {
-  font-size: 0.85rem;
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.4;
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 4px;
+  transition: color 0.2s;
 }
 
 .related-item-meta {
   display: flex;
-  gap: 8px;
-  font-size: 0.7rem;
+  gap: 12px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -996,11 +1110,6 @@ onUnmounted(() => {
   min-width: 0;
   overflow-wrap: break-word;
   word-break: break-word;
-  /* 内容模块背景：与右侧推荐栏一致的卡片底色 */
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 28px 32px;
 }
 
 .article-content h2 {
@@ -1045,20 +1154,8 @@ onUnmounted(() => {
 }
 
 .article-content :deep(h2) {
-  font-size: 1.5rem;
-  position: relative;
-  padding-left: 16px;
-}
-
-.article-content :deep(h2)::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  bottom: 4px;
-  width: 4px;
-  background: linear-gradient(180deg, var(--accent-primary), var(--accent-secondary));
-  border-radius: 2px;
+  font-size: 1.2rem;
+  margin-top: 36px;
 }
 
 .article-content :deep(h3) {
@@ -1208,211 +1305,6 @@ onUnmounted(() => {
   accent-color: var(--accent-primary);
 }
 
-/* 代码块 - 简洁现代风格 (使用 :deep() 穿透 v-html) */
-.article-content :deep(.code-block) {
-  position: relative;
-  background: #2b2b2b;
-  border-radius: 8px;
-  overflow: hidden;
-  margin: 28px 0;
-  border: 1px solid #323232;
-}
-
-/* IDEA 风格头部 - 类似编辑器标签栏 */
-.article-content :deep(.code-header) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px;
-  background: #3c3f41;
-  border-bottom: 1px solid #323232;
-}
-
-.article-content :deep(.code-header-left) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* IDEA 文件图标 */
-.article-content :deep(.file-icon) {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #6a9955;
-  flex-shrink: 0;
-}
-
-.article-content :deep(.code-lang) {
-  font-size: 0.75rem;
-  color: #bbbbbb;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.article-content :deep(.copy-btn) {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  background: transparent;
-  border: 1px solid #555;
-  border-radius: 4px;
-  color: #bbbbbb;
-  font-size: 0.7rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.article-content :deep(.copy-btn:hover) {
-  background: #4a4d4f;
-  border-color: #888;
-  color: #e0e0e0;
-}
-
-.article-content :deep(.copy-btn.copied) {
-  background: #2a3b2e;
-  border-color: #4a8;
-  color: #6a9955;
-}
-
-/* 代码体 */
-.article-content :deep(.code-body) {
-  overflow-x: auto;
-}
-
-.article-content :deep(.code-body pre) {
-  margin: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #4a4a4a #2b2b2b;
-}
-
-.article-content :deep(.code-body pre::-webkit-scrollbar) {
-  height: 6px;
-}
-.article-content :deep(.code-body pre::-webkit-scrollbar-track) {
-  background: #2b2b2b;
-}
-.article-content :deep(.code-body pre::-webkit-scrollbar-thumb) {
-  background: #4a4a4a;
-  border-radius: 3px;
-}
-.article-content :deep(.code-body pre::-webkit-scrollbar-thumb:hover) {
-  background: #555;
-}
-
-.article-content :deep(.code-body code) {
-  display: block;
-  padding: 18px 20px;
-  background: #2b2b2b !important;
-  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
-  font-size: 0.875rem;
-  color: #a9b7c6;
-  line-height: 1.7;
-  tab-size: 4;
-}
-
-/* highlight.js - IDEA Darcula 主题 */
-.article-content :deep(.hljs) {
-  background: transparent !important;
-}
-
-/* 关键字 */
-.article-content :deep(.hljs-keyword),
-.article-content :deep(.hljs-selector-tag),
-.article-content :deep(.hljs-deletion),
-.article-content :deep(.hljs-literal) {
-  color: #CC7832;
-  font-weight: bold;
-}
-
-/* 字符串 */
-.article-content :deep(.hljs-string),
-.article-content :deep(.hljs-regexp),
-.article-content :deep(.hljs-addition),
-.article-content :deep(.hljs-template-tag),
-.article-content :deep(.hljs-template-variable) {
-  color: #6A8759;
-}
-
-/* 注释 */
-.article-content :deep(.hljs-comment),
-.article-content :deep(.hljs-quote) {
-  color: #808080;
-  font-style: italic;
-}
-
-/* 数字、布尔 */
-.article-content :deep(.hljs-number),
-.article-content :deep(.hljs-link),
-.article-content :deep(.hljs-symbol),
-.article-content :deep(.hljs-bullet) {
-  color: #6897BB;
-}
-
-/* 方法/函数名 */
-.article-content :deep(.hljs-title.function_),
-.article-content :deep(.hljs-title) {
-  color: #FFC66D;
-}
-
-/* 注解/元 */
-.article-content :deep(.hljs-meta),
-.article-content :deep(.hljs-doctag) {
-  color: #BBB529;
-}
-
-/* 类名/类型 */
-.article-content :deep(.hljs-title.class_),
-.article-content :deep(.hljs-title.class_.inherited__),
-.article-content :deep(.hljs-type),
-.article-content :deep(.hljs-section),
-.article-content :deep(.hljs-name),
-.article-content :deep(.hljs-selector-class) {
-  color: #A9B7C6;
-}
-
-/* 属性 */
-.article-content :deep(.hljs-attr),
-.article-content :deep(.hljs-attribute),
-.article-content :deep(.hljs-property) {
-  color: #9876AA;
-}
-
-/* 变量/参数 */
-.article-content :deep(.hljs-variable),
-.article-content :deep(.hljs-params),
-.article-content :deep(.hljs-built_in) {
-  color: #A9B7C6;
-}
-
-/* 标签 */
-.article-content :deep(.hljs-tag) {
-  color: #E8BF6A;
-}
-
-/* 选择器 */
-.article-content :deep(.hljs-selector-id) {
-  color: #FFC66D;
-}
-
-.article-content :deep(.hljs-selector-pseudo) {
-  color: #CC7832;
-}
-
-/* 强调 */
-.article-content :deep(.hljs-strong) {
-  font-weight: bold;
-}
-
-.article-content :deep(.hljs-emphasis) {
-  font-style: italic;
-}
-
 /* 文章目录 */
 .article-toc {
   position: sticky;
@@ -1420,95 +1312,62 @@ onUnmounted(() => {
   height: fit-content;
 }
 
-.toc-container {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  padding: 16px;
-}
-
-.toc-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.toc-header svg {
-  color: var(--accent-primary);
-}
-
 .toc-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: calc(100vh - 180px);
+  gap: 2px;
+  max-height: calc(100vh - 240px);
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-color) transparent;
-  padding-right: 4px;
+  scrollbar-width: none;
+}
+
+.toc-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .toc-link {
-  display: block;
-  padding: 8px 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0 7px 12px;
   font-size: 0.85rem;
   color: var(--text-secondary);
   text-decoration: none;
-  border-radius: 6px;
   border-left: 2px solid transparent;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
   line-height: 1.4;
 }
 
 .toc-link:hover {
   color: var(--accent-primary);
-  background: var(--accent-glow);
 }
 
 .toc-link.active {
   color: var(--accent-primary);
-  background: var(--accent-glow);
   border-left-color: var(--accent-primary);
   font-weight: 500;
 }
 
-.toc-link.toc-h2 {
-  font-weight: 600;
+.toc-text {
+  min-width: 0;
 }
 
-.toc-link.toc-h3 {
-  padding-left: 12px;
-  font-size: 0.82rem;
-}
-
+.toc-link.toc-h3,
 .toc-link.toc-h4,
 .toc-link.toc-h5,
 .toc-link.toc-h6 {
-  padding-left: 24px;
-  font-size: 0.78rem;
+  padding-left: 28px;
 }
 
-.toc-nav::-webkit-scrollbar {
-  width: 4px;
-}
-
-.toc-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.toc-nav::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 4px;
-}
-
-.toc-nav::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+.toc-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 /* 文章标签 */
@@ -1860,18 +1719,18 @@ onUnmounted(() => {
 }
 
 /* ========== 响应式 1100px ========== */
-/* 平板竖屏 / 小屏笔记本：隐藏右侧推荐栏，TOC 保留 */
+/* 平板竖屏 / 小屏笔记本：保留右侧目录，隐藏正文下方推荐 */
 @media (max-width: 1100px) {
   .article-body {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: minmax(0, 1fr) 160px;
     justify-content: center;
-    gap: 24px;
+    column-gap: 32px;
   }
 
   .article-body.no-toc {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  
+
   .article-sidebar {
     display: none;
   }
@@ -1951,13 +1810,24 @@ onUnmounted(() => {
   }
 
   /* === 头部 === */
+  .article-breadcrumb {
+    margin-bottom: 28px;
+    font-size: 11px;
+  }
+
   .article-header {
-    margin-bottom: 24px;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+  }
+
+  .article-eyebrow {
+    margin-bottom: 12px;
+    font-size: 10px;
   }
 
   .article-title {
-    font-size: 1.4rem;
-    line-height: 1.45;
+    font-size: 1.5rem;
+    line-height: 1.4;
   }
 
   .article-desc {
@@ -1966,44 +1836,28 @@ onUnmounted(() => {
     margin-top: 10px;
   }
 
-  /* 标签 + 元信息始终保持一行：空间不足时元信息横向滚动而非换行 */
+  /* 元信息保持单行，空间不足时横向滚动 */
   .article-info-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
     flex-wrap: nowrap;
-    gap: 10px;
+    gap: 8px;
     margin-top: 14px;
-    min-width: 0;
-  }
-
-  .article-tag {
-    flex: 0 0 auto;
-    padding: 5px 12px;
-    font-size: 0.78rem;
-  }
-
-  .article-meta {
-    flex: 1 1 auto;
-    min-width: 0;
-    flex-wrap: nowrap;
-    gap: 10px;
     font-size: 0.82rem;
     overflow-x: auto;
     scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
   }
 
-  .article-meta::-webkit-scrollbar {
+  .article-info-row::-webkit-scrollbar {
     display: none;
   }
 
-  .article-meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  .article-info-row > * {
     flex: 0 0 auto;
     white-space: nowrap;
+  }
+
+  .article-tag {
+    padding: 4px 10px;
+    font-size: 0.75rem;
   }
 
   /* === 封面 === */
@@ -2062,31 +1916,6 @@ onUnmounted(() => {
     margin: 18px 0;
     font-size: 0.83rem;
     border-left-width: 3px;
-  }
-
-  /* === 代码块 === */
-  .article-content :deep(.code-block) {
-    border-radius: 8px;
-    margin: 18px 0;
-    overflow-x: auto;
-    background: #1e1e1e;
-    touch-action: pan-x;
-  }
-
-  .article-content :deep(.code-header) {
-    padding: 8px 14px;
-    font-size: 0.72rem;
-  }
-
-  .article-content :deep(.code-header .copy-btn) {
-    padding: 3px 8px;
-    font-size: 0.7rem;
-  }
-
-  .article-content :deep(.code-body code) {
-    font-size: 0.78rem;
-    padding: 12px 14px;
-    line-height: 1.65;
   }
 
   /* === 表格 === */
@@ -2264,13 +2093,24 @@ onUnmounted(() => {
   }
 
   /* === 头部 === */
+  .article-breadcrumb {
+    margin-bottom: 22px;
+    font-size: 10px;
+  }
+
   .article-header {
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+  }
+
+  .article-eyebrow {
+    margin-bottom: 10px;
+    font-size: 9px;
   }
 
   .article-title {
-    font-size: 1.25rem;
-    line-height: 1.45;
+    font-size: 1.35rem;
+    line-height: 1.42;
   }
 
   .article-desc {
@@ -2281,19 +2121,14 @@ onUnmounted(() => {
 
   /* 维持单行显示：进一步压缩间距与字号 */
   .article-info-row {
-    gap: 8px;
+    gap: 6px;
     margin-top: 12px;
+    font-size: 0.76rem;
   }
 
   .article-tag {
-    padding: 4px 10px;
-    font-size: 0.75rem;
-  }
-
-  .article-meta {
-    min-width: 0;
-    gap: 8px;
-    font-size: 0.78rem;
+    padding: 3px 8px;
+    font-size: 0.72rem;
   }
 
   /* === 封面 === */
@@ -2338,25 +2173,6 @@ onUnmounted(() => {
     margin: 16px 0;
     font-size: 0.79rem;
     border-left-width: 3px;
-  }
-
-  /* === 代码块 === */
-  .article-content :deep(.code-block) {
-    border-radius: 6px;
-    margin: 16px 0;
-    overflow-x: auto;
-    touch-action: pan-x;
-  }
-
-  .article-content :deep(.code-header) {
-    padding: 6px 12px;
-    font-size: 0.68rem;
-  }
-
-  .article-content :deep(.code-body code) {
-    font-size: 0.72rem;
-    padding: 10px 12px;
-    line-height: 1.6;
   }
 
   /* === 表格 === */

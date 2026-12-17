@@ -8,7 +8,7 @@
         </div>
         <p class="footer-copy">&copy; 2026 Zode. All rights reserved.</p>
         <div class="icp-info">
-          <a href="https://beian.mps.gov.cn/#/query/webSearch?code=36100202000734" rel="noreferrer" target="_blank"><img width="16px" src="../../public/images/back.png">赣公网安备36100202000734号</a>
+          <a href="https://beian.mps.gov.cn/#/query/webSearch?code=36100202000734" rel="noreferrer" target="_blank"><img width="16px" src="../../../public/images/back.png">赣公网安备36100202000734号</a>
         </div>
         <div class="icp-info">
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">

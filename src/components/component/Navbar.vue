@@ -91,13 +91,6 @@
           <svg v-else-if="theme === 'light'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
-          <!-- 复古 → 沙漏 -->
-          <svg v-else-if="theme === 'retro'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 2h12v6l-4 4 4 4v6H6v-6l4-4-4-4V2z"/>
-            <path d="M6 2h12"/>
-            <path d="M6 22h12"/>
-            <line x1="10" y1="12" x2="14" y2="12"/>
-          </svg>
           <!-- 赛博朋克 → 芯片 -->
           <svg v-else-if="theme === 'cyberpunk'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="4" width="16" height="16" rx="2" ry="2"/>
@@ -131,16 +124,11 @@
             <path d="m19.07 4.93-1.41 1.41"/>
           </svg>
           <!-- 粉系少女 → 带表情的涂鸦爱心（呼应壁纸里的小熊/兔子涂鸦） -->
-          <svg v-else-if="theme === 'pink'" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19.8 5.2a4.7 4.7 0 0 0-6.7 0L12 6.3l-1.1-1.1a4.7 4.7 0 1 0-6.7 6.7l1.1 1.1L12 19.8l6.7-6.7 1.1-1.1a4.7 4.7 0 0 0 0-6.7z"/>
             <circle cx="9.6" cy="11.2" r="0.9" fill="currentColor" stroke="none"/>
             <circle cx="14.4" cy="11.2" r="0.9" fill="currentColor" stroke="none"/>
             <path d="M10.5 13.9c.8.8 2.2.8 3 0"/>
-          </svg>
-          <!-- 云墨 → 墨滴 -->
-          <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
-            <path d="M19 11a7 7 0 1 1-14 0"/>
           </svg>
         </button>
       </div>
@@ -162,9 +150,9 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useTheme } from '../composables/useTheme'
-import AdminLogin from './admin/AdminLogin.vue'
-import { api } from '../api/article'
+import { useTheme } from '../../composables/useTheme'
+import AdminLogin from '../admin/AdminLogin.vue'
+import { api } from '../../api/article'
 
 const props = defineProps({
   activeMenu: {
@@ -324,12 +312,10 @@ onUnmounted(() => {
 
 const themeTitle = computed(() => {
   if (theme.value === 'dark') return '切换到亮色主题'
-  if (theme.value === 'light') return '切换到复古主题'
-  if (theme.value === 'retro') return '切换到赛博朋克主题'
+  if (theme.value === 'light') return '切换到赛博朋克主题'
   if (theme.value === 'cyberpunk') return '切换到森林清新主题'
   if (theme.value === 'forest') return '切换到夏日天空蓝主题'
-  if (theme.value === 'summer') return '切换到云墨主题'
-  if (theme.value === 'ink') return '切换到粉系少女主题'
+  if (theme.value === 'summer') return '切换到粉系少女主题'
   return '切换到深色主题'
 })
 

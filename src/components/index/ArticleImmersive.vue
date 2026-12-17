@@ -112,7 +112,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '../api/article'
+import { api } from '../../api/article'
 import { marked } from 'marked'
 import hljs from 'highlight.js'
 

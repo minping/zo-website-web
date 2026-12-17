@@ -44,24 +44,6 @@
   --grid-line: rgba(59, 130, 246, 0.03);
 }
 
-/* 复古主题 */
-[data-theme="retro"] {
-  --bg-primary: #fdf6e3;
-  --bg-secondary: #f5ecd0;
-  --bg-card: #fff9f0;
-  --accent-primary: #c06014;
-  --accent-secondary: #d4733b;
-  --accent-glow: rgba(192, 96, 20, 0.12);
-  --text-primary: #3d2b1f;
-  --text-secondary: #6b5344;
-  --text-muted: #8c7763;
-  --border-color: rgba(139, 119, 90, 0.25);
-  --gradient-start: #c06014;
-  --gradient-end: #d4733b;
-  --navbar-bg: rgba(253, 246, 227, 0.94);
-  --grid-line: rgba(192, 96, 20, 0.05);
-}
-
 /* 森林清新主题 */
 [data-theme="forest"] {
   --bg-primary: #f2f8f2;
@@ -80,40 +62,22 @@
   --grid-line: rgba(74, 158, 92, 0.06);
 }
 
-/* 夏日天空蓝主题 */
+/* 夏日天空蓝主题：统一冷蓝色系，暖意只由壁纸里的太阳点缀 */
 [data-theme="summer"] {
-  --bg-primary: #e8f4fd;
-  --bg-secondary: #dceef9;
+  --bg-primary: #eaf6ff;
+  --bg-secondary: #dceffb;
   --bg-card: #ffffff;
-  --accent-primary: #f09848;
-  --accent-secondary: #5ba4e6;
-  --accent-glow: rgba(240, 152, 72, 0.12);
-  --text-primary: #1e2d3d;
-  --text-secondary: #4a5a6e;
-  --text-muted: #7a8a9a;
-  --border-color: rgba(240, 152, 72, 0.12);
-  --gradient-start: #f09848;
-  --gradient-end: #5ba4e6;
-  --navbar-bg: rgba(232, 244, 253, 0.92);
-  --grid-line: rgba(240, 152, 72, 0.06);
-}
-
-/* 中国风云墨主题 */
-[data-theme="ink"] {
-  --bg-primary: #f7f3ee;
-  --bg-secondary: #efe9e0;
-  --bg-card: #fdfaf5;
-  --accent-primary: #c2463a;
-  --accent-secondary: #5a4e4a;
-  --accent-glow: rgba(194, 70, 58, 0.08);
-  --text-primary: #2c2416;
-  --text-secondary: #6b5e4f;
-  --text-muted: #9a8e7f;
-  --border-color: rgba(0, 0, 0, 0.08);
-  --gradient-start: #c2463a;
-  --gradient-end: #5a4e4a;
-  --navbar-bg: rgba(247, 243, 238, 0.94);
-  --grid-line: rgba(194, 70, 58, 0.05);
+  --accent-primary: #2e8bc0;
+  --accent-secondary: #74c5e8;
+  --accent-glow: rgba(46, 139, 192, 0.12);
+  --text-primary: #173a52;
+  --text-secondary: #4d7289;
+  --text-muted: #87a6b8;
+  --border-color: rgba(46, 139, 192, 0.15);
+  --gradient-start: #2e8bc0;
+  --gradient-end: #74c5e8;
+  --navbar-bg: rgba(234, 246, 255, 0.92);
+  --grid-line: rgba(46, 139, 192, 0.06);
 }
 
 /* 粉系少女主题（奶油粉白 × 莓桃粉，参考涂鸦壁纸色系） */

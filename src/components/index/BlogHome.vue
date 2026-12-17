@@ -1,5 +1,5 @@
 <template>
-  <div class="blog-home">
+  <div class="blog-home" :class="{ 'reveal-ready': revealReady }">
     <!-- 背景粒子效果 -->
     <div class="bg-glow bg-glow-1"></div>
     <div class="bg-glow bg-glow-2"></div>
@@ -12,63 +12,33 @@
     <!-- Hero 区域 -->
     <section class="hero">
       <div class="container">
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          欢迎~
-        </div>
-
+        <p class="page-eyebrow">WELCOME </p>
         <h1 class="hero-title">
-          <span class="hero-sub" aria-label="深出浅入 · 不断学习">
-            <span class="char" style="--i:0">深</span><span class="char" style="--i:1">出</span><span class="char" style="--i:2">浅</span><span class="char" style="--i:3">入</span>
-            <span class="char char-sep" style="--i:4">·</span>
-            <span class="char" style="--i:5">不</span><span class="char" style="--i:6">断</span><span class="char" style="--i:7">学</span><span class="char" style="--i:8">习</span>
-          </span>
-          <span class="hero-main" aria-label="无限进步">无限进步</span>
+          <span>深入浅出 · 不断学习</span>
+          <span>无限进步</span>
         </h1>
-        <!-- <p class="hero-desc">
-          分享前沿技术、编程技巧与实战经验。<br>
-          用代码改变世界，用文字传递价值。
-        </p> -->
+        <p class="hero-desc">一个后端开发者的写字的地方。记录踩过的坑、读过的源码，和一点点思考。</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" @click="goToArticles">
-            <span>开始阅读</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
-            </svg>
-          </button>
-          <a href="https://github.com/minping" target="_blank" class="btn btn-secondary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
-            </svg>
-            <span>GitHub</span>
-          </a>
-          <a href="https://blog.csdn.net/mekings13?type=blog" target="_blank" class="btn btn-secondary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 4.5a9.5 9.5 0 0 1 0 15A7.5 7.5 0 0 1 6 16"/>
-            </svg>
-            <span>CSDN</span>
-          </a>
+          <button type="button" class="hero-link hero-link-active" @click="goToArticles">开始阅读 →</button>
+          <a href="https://github.com/minping" target="_blank" class="hero-link">GitHub</a>
+          <a href="https://blog.csdn.net/mekings13?type=blog" target="_blank" class="hero-link">CSDN</a>
         </div>
         <div class="hero-stats">
           <div class="stat-item">
             <span class="stat-value">{{ stats.articleCount }}</span>
             <span class="stat-label">文章</span>
           </div>
-          <div class="stat-divider"></div>
           <div class="stat-item">
             <span class="stat-value">{{ formattedViewCount }}</span>
             <span class="stat-label">浏览</span>
           </div>
-          <div class="stat-divider"></div>
           <div class="stat-item">
-            <span class="stat-value">{{ formattedLikeCount }}</span>
-            <span class="stat-label">点赞</span>
+            <span class="stat-value">{{ tagStatCount }}</span>
+            <span class="stat-label">标签</span>
           </div>
-          <div class="stat-divider"></div>
           <div class="stat-item">
             <span class="stat-value">{{ stats.days }}</span>
-            <span class="stat-label">Days</span>
+            <span class="stat-label">DAYS</span>
           </div>
         </div>
       </div>
@@ -76,50 +46,35 @@
 
 
     <!-- 最新文章 -->
-    <section v-if="articles.length > 0" class="articles">
+    <section v-if="articles.length > 0" class="articles reveal-section">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">最新文章</h2>
-          <a href="#" class="section-more" @click.prevent="goToArticles">
-            查看全部
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"/>
-              <polyline points="12 5 19 12 12 19"/>
-            </svg>
-          </a>
+          <div class="section-heading-text">
+            <p class="section-eyebrow">01 / WRITING</p>
+            <h2 class="section-title">最新文章</h2>
+          </div>
+          <a href="#" class="section-more text-more" @click.prevent="goToArticles">查看全部 →</a>
         </div>
 
         <div class="articles-grid">
-          <article 
-            v-for="article in displayArticles" 
-            :key="article.id" 
-            class="article-card glow-border" 
+          <article
+            v-for="article in displayArticles"
+            :key="article.id"
+            class="article-row"
             :class="{ 'placeholder': article.placeholder }"
             @click="!article.placeholder && goToArticle(article)"
           >
-            <div class="article-image" :style="{ background: article.gradient || getTagGradient(article.tag) }">
-              <span class="article-tag-large">{{ article.tag }}</span>
-              <span class="article-cover-title">{{ article.title }}</span>
-            </div>
-            <div class="article-content">
-              <p class="article-desc">{{ article.desc || '' }}</p>
-              <div class="article-meta">
-                <span class="article-date">{{ article.date || '' }}</span>
-                <span class="article-read">推荐 {{ article.readTime || 0 }} 分钟阅读</span>
-              </div>
-              <!-- <h3 class="article-title">{{ article.title }}</h3> -->
-              <div class="article-footer">
-                <span class="article-views">
-                 浏览: {{ article.views || 0 }} 
-                </span>
-                <a href="#" class="article-link" @click.prevent="goToArticle(article)">
-                  阅读全文
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                    <polyline points="12 5 19 12 12 19"/>
-                  </svg>
-                </a>
-              </div>
+            <p class="article-tag-label">{{ article.tag }}</p>
+            <h3 class="article-title">{{ article.title }}</h3>
+            <p class="article-desc">{{ article.desc || '' }}</p>
+            <div class="article-meta">
+              <span>{{ formatArticleDate(article.date) }}</span>
+              <span class="meta-dot">·</span>
+              <span>{{ formatArticleTime(article.date) }}</span>
+              <span class="meta-slash">/</span>
+              <span>{{ article.readTime || 0 }} 分钟阅读</span>
+              <span class="meta-dot">·</span>
+              <span>{{ article.views || 0 }} 阅读</span>
             </div>
           </article>
         </div>
@@ -127,7 +82,7 @@
     </section>
 
     <!-- 精选接口 模块（已隐藏：SHOW_API_SECTION 改回 true 即可恢复展示） -->
-    <section v-if="SHOW_API_SECTION" class="api-section">
+    <section v-if="SHOW_API_SECTION" class="api-section reveal-section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">精选接口</h2>
@@ -151,13 +106,14 @@
     </section>
 
     <!-- 精选笔记 模块 -->
-    <section class="notes-section">
+    <section class="notes-section reveal-section">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title">精选笔记</h2>
-          <a href="#" class="more-btn" @click.prevent="goToNotes">
-            查看更多
-          </a>
+          <div class="section-heading-text">
+            <p class="section-eyebrow">02 / NOTEBOOK</p>
+            <h2 class="section-title">精选笔记</h2>
+          </div>
+          <a href="#" class="section-more text-more" @click.prevent="goToNotes">查看全部 →</a>
         </div>
         <!-- 笔记卡片网格（模仿 NotesPage） -->
         <div v-if="featuredNotes.length" class="notes-grid">
@@ -200,55 +156,28 @@
     </section>
 
 
-    <!-- 技术标签星图 -->
-    <section class="tags">
+    <!-- 技术标签 -->
+    <section class="tags reveal-section">
       <div class="container">
-        <h2 class="section-title">技术标签</h2>
-        <div class="star-map-wrapper">
-          <canvas ref="starCanvas" class="star-canvas"></canvas>
-          <div class="star-nodes">
-            <div
-              v-for="tag in tags"
-              :key="tag.id"
-              class="star-node"
-              :class="{ active: hoveredTag?.id === tag.id }"
-              :style="{
-                '--x': tag._x + '%',
-                '--y': tag._y + '%',
-                '--node-color': tag.color,
-                '--size': tag._size + 'px',
-                animationDelay: tag._delay + 's'
-              }"
-              @mouseenter="showTagTooltip(tag)"
-              @mouseleave="hideTagTooltip"
-            >
-              <span class="node-name">{{ tag.name }}</span>
-              <span class="node-glow" :style="{ background: tag.color }"></span>
-              <!-- 小弹框 -->
-              <div v-if="hoveredTag?.id === tag.id" class="tag-tooltip" :style="{ '--tip-color': tag.color }">
-                <div class="tip-arrow"></div>
-                <div class="tip-row">
-                  <span class="tip-val">{{ tag.articleCount ?? '-' }}</span>
-                  <span class="tip-lbl">文章</span>
-                </div>
-                <div class="tip-row">
-                  <span class="tip-val">{{ tag.viewCount ?? '-' }}</span>
-                  <span class="tip-lbl">浏览</span>
-                </div>
-                <div class="tip-row">
-                  <span class="tip-val">{{ tag.likeCount ?? '-' }}</span>
-                  <span class="tip-lbl">点赞</span>
-                </div>
-              </div>
-            </div>
-            <div v-if="tags.length === 0 && !loading" class="empty-tags">
-              暂无标签
-            </div>
+        <div class="section-header">
+          <div class="section-heading-text">
+            <p class="section-eyebrow">03 / TAGS</p>
+            <h2 class="section-title">技术标签</h2>
           </div>
+          <span class="section-meta">{{ tags.length }} TAGS</span>
+        </div>
+        <div class="tag-pill-row">
+          <span
+            v-for="tag in tags"
+            :key="tag.id"
+            class="tag-pill"
+            :style="{ '--tag-color': tag.color }"
+          >
+            {{ tag.name }}
+          </span>
+          <span v-if="tags.length === 0 && !loading" class="empty-tags">暂无标签</span>
         </div>
       </div>
-
-
     </section>
 
     <!-- 页脚 -->
@@ -272,12 +201,12 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { api } from '../api/article'
-import { getHomeApis } from '../api/modules'
-import Navbar from './Navbar.vue'
-import BgScenery from './BgScenery.vue'
-import Footer from './Footer.vue'
-import ApiCard from './ApiCard.vue'
+import { api } from '../../api/article'
+import { getHomeApis } from '../../api/modules'
+import Navbar from '../component/Navbar.vue'
+import BgScenery from '../component/BgScenery.vue'
+import Footer from '../component/Footer.vue'
+import ApiCard from '../component/ApiCard.vue'
 
 const router = useRouter()
 
@@ -289,6 +218,7 @@ const openApis = ref([])
 const featuredNotes = ref([])
 const showBackTop = ref(false)
 const loading = ref(true)
+const revealReady = ref(false)
 const tags = ref([])
 const starCanvas = ref(null)
 const hoveredTag = ref(null)
@@ -453,6 +383,13 @@ const formattedLikeCount = computed(() => {
   return count.toString()
 })
 
+// 首页统计中的标签数：优先用接口字段，其次用已加载标签
+const tagStatCount = computed(() => stats.value.tagCount ?? tags.value.length ?? 0)
+
+// 首页文章元信息：2026.11.25 · 14:18 / 5 分钟阅读 · 8 阅读
+const formatArticleDate = (value) => String(value || '').slice(0, 10).replace(/-/g, '.')
+const formatArticleTime = (value) => String(value || '').slice(11, 16)
+
 // 获取文章列表
 const fetchArticles = async () => {
   try {
@@ -485,6 +422,33 @@ const handleScroll = () => {
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// 首屏以下模块：滚动进入视口时逐个渐显
+let revealObserver = null
+
+const initRevealObserver = () => {
+  const sections = Array.from(document.querySelectorAll('.blog-home .reveal-section'))
+  if (!sections.length) return
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    sections.forEach(el => el.classList.add('is-visible'))
+    revealReady.value = true
+    return
+  }
+
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible')
+        revealObserver.unobserve(entry.target)
+      }
+    })
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+
+  sections.forEach(el => revealObserver.observe(el))
+  revealReady.value = true
 }
 
 // 星图背景动画
@@ -555,18 +519,19 @@ const hideTagTooltip = () => {
 }
 
 onMounted(async () => {
-  fetchArticles()
-  fetchStats()
-  fetchApis()
-  fetchNotes()
-  await fetchTags()
+  await Promise.all([fetchArticles(), fetchStats(), fetchApis(), fetchNotes(), fetchTags()])
   await nextTick()
   initStarCanvas()
+  initRevealObserver()
   window.addEventListener('scroll', handleScroll)
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  if (revealObserver) {
+    revealObserver.disconnect()
+    revealObserver = null
+  }
   destroyStarCanvas()
 })
 
@@ -1810,6 +1775,439 @@ const getTagGradient = (tag) => {
     right: 24px;
     width: 40px;
     height: 40px;
+  }
+}
+
+/* ===== 首页新版内容布局覆盖（沿用主题变量，不改主题配色） ===== */
+.hero {
+  display: block;
+  min-height: 100vh;
+  padding: 92px 0 0;
+}
+
+.hero .container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(100vh - 92px);
+  padding-bottom: 52px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero .page-eyebrow,
+.hero .hero-title,
+.hero .hero-desc,
+.hero .hero-actions,
+.hero-stats {
+  animation: heroReveal 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.hero .page-eyebrow { animation-delay: 0.04s; }
+.hero .hero-title { animation-delay: 0.14s; }
+.hero .hero-desc { animation-delay: 0.24s; }
+.hero .hero-actions { animation-delay: 0.34s; }
+.hero-stats { animation-delay: 0.44s; }
+
+.page-eyebrow,
+.section-eyebrow {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 18px;
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 500;
+  line-height: 1.36;
+  letter-spacing: 1px;
+  animation: none;
+}
+
+.hero-title span {
+  display: block;
+}
+
+.hero-desc {
+  max-width: 640px;
+  margin: 0 0 26px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 0 0 48px;
+}
+
+.hero-actions > * {
+  opacity: 1;
+  animation: none;
+}
+
+.hero-link {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hero-link:hover {
+  color: var(--accent-primary);
+  background: transparent;
+}
+
+.hero-link-active {
+  color: var(--text-primary);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  max-width: 760px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.hero-stats > * {
+  opacity: 1;
+  animation: none;
+}
+
+.hero-stats .stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 24px;
+  border-right: 1px solid var(--border-color);
+}
+
+.hero-stats .stat-item:first-child {
+  padding-left: 0;
+}
+
+.hero-stats .stat-item:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.hero-stats .stat-value {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hero-stats .stat-label {
+  font-size: 12px;
+}
+
+.articles {
+  padding: 56px 0 24px;
+}
+
+.articles .section-header,
+.notes-section .section-header,
+.tags .section-header {
+  align-items: flex-end;
+  margin-bottom: 30px;
+}
+
+.section-heading-text {
+  min-width: 0;
+}
+
+.section-heading-text .section-eyebrow {
+  margin-bottom: 8px;
+}
+
+.articles .section-title,
+.notes-section .section-title,
+.tags .section-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.text-more {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.text-more:hover {
+  color: var(--accent-primary);
+  background: transparent;
+}
+
+.section-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.articles-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 56px;
+  row-gap: 0;
+}
+
+.article-row {
+  min-width: 0;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+}
+
+.article-row.placeholder {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.article-tag-label {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.article-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text-primary);
+  transition: color 0.2s ease;
+}
+
+.article-row:hover .article-title {
+  color: var(--accent-primary);
+}
+
+.article-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.meta-dot,
+.meta-slash {
+  opacity: 0.55;
+}
+
+.tags {
+  padding: 0 0 88px;
+}
+
+.tags .section-title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.tag-pill-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tag-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tag-color, var(--accent-primary));
+}
+
+.tag-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--tag-color, var(--accent-primary));
+}
+
+.empty-tags {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 992px) {
+  .hero-stats .stat-item {
+    padding: 0 16px;
+  }
+
+  .articles-grid {
+    column-gap: 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding-top: 80px;
+  }
+
+  .hero .container {
+    min-height: calc(100vh - 80px);
+    padding-bottom: 40px;
+  }
+
+  .hero-title {
+    font-size: 26px;
+  }
+
+  .hero-desc {
+    font-size: 13px;
+  }
+
+  .hero-actions {
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  .hero-stats .stat-item:nth-child(2) {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .hero-stats .stat-item:nth-child(3) {
+    padding-left: 0;
+  }
+
+  .hero-stats .stat-value {
+    font-size: 20px;
+  }
+
+  .articles .section-header,
+  .notes-section .section-header,
+  .tags .section-header {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .articles .section-title,
+  .notes-section .section-title,
+  .tags .section-title {
+    font-size: 20px;
+  }
+
+  .articles {
+    padding: 44px 0 12px;
+  }
+
+  .articles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .article-row {
+    padding: 22px 0;
+  }
+
+  .tags {
+    padding-bottom: 64px;
+  }
+}
+
+.reveal-ready .reveal-section {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.reveal-ready .reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .page-eyebrow,
+  .hero .hero-title,
+  .hero .hero-desc,
+  .hero .hero-actions,
+  .hero-stats {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-ready .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 </style>

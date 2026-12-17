@@ -143,11 +143,11 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import api from '../api/article.js'
-import Navbar from './Navbar.vue'
-import Footer from './Footer.vue'
-import BgScenery from './BgScenery.vue'
-import StudyChapterCard from './StudyChapterCard.vue'
+import api from '../../api/article.js'
+import Navbar from '../component/Navbar.vue'
+import Footer from '../component/Footer.vue'
+import BgScenery from '../component/BgScenery.vue'
+import StudyChapterCard from '../component/StudyChapterCard.vue'
 
 // 指标定义：field 对应 /index/study/queryStudyDomain 返回的字段名
 // type 对应 /index/study/queryStudyDomainNoticeList 的类型参数（0-5）

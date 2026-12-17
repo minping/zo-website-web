@@ -18,9 +18,16 @@ const writeCache = (t) => {
   } catch (e) { /* ignore */ }
 }
 
-const theme = ref(readCache() || 'light')
+const themeCycle = ['dark', 'light', 'cyberpunk', 'forest', 'summer', 'pink']
+const DEFAULT_THEME = 'light'
+const isValidTheme = (t) => themeCycle.includes(t)
 
-const themeCycle = ['dark', 'light', 'retro', 'cyberpunk', 'forest', 'summer', 'ink', 'pink']
+// 优先使用缓存；缓存里是已下线主题（如旧版 ink / retro）时回退到默认主题，并纠正缓存
+const cachedTheme = readCache()
+const theme = ref(isValidTheme(cachedTheme) ? cachedTheme : DEFAULT_THEME)
+if (cachedTheme && !isValidTheme(cachedTheme)) {
+  writeCache(theme.value)
+}
 
 // 标记：服务端主题是否已加载完毕，之后才允许同步到服务端
 let enableServerSync = false
@@ -31,8 +38,8 @@ let syncedTheme = theme.value
 
 // 从服务端获取设置并初始化主题（仅本地无缓存时调用，即用户首次打开站点）
 const fetchServerTheme = async () => {
-  // 已有本地缓存：直接使用，跳过服务端请求
-  if (readCache()) {
+  // 已有有效本地缓存：直接使用，跳过服务端请求
+  if (isValidTheme(readCache())) {
     enableServerSync = true
     syncedTheme = theme.value
     return

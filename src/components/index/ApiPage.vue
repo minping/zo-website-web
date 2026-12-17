@@ -131,11 +131,11 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import Navbar from './Navbar.vue'
-import BgScenery from './BgScenery.vue'
-import Footer from './Footer.vue'
-import ApiCard from './ApiCard.vue'
-import { getApis, getApiTags } from '../api/modules'
+import Navbar from '../component/Navbar.vue'
+import BgScenery from '../component/BgScenery.vue'
+import Footer from '../component/Footer.vue'
+import ApiCard from '../component/ApiCard.vue'
+import { getApis, getApiTags } from '../../api/modules'
 
 const router = useRouter()
 

@@ -406,9 +406,9 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { Marked } from 'marked'
 import hljs from 'highlight.js'
-import api from '../api/article.js'
-import { useTheme } from '../composables/useTheme.js'
-import Navbar from './Navbar.vue'
+import api from '../../api/article.js'
+import { useTheme } from '../../composables/useTheme.js'
+import Navbar from '../component/Navbar.vue'
 
 // 接入网站主题体系（服务端主题 + 全局切换），与其他页面保持一致
 useTheme()
@@ -1541,11 +1541,13 @@ onMounted(loadAll)
 
 /* ========== Markdown 正文样式 ========== */
 .md-body {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.7;
   color: var(--text-primary);
-  font-family: 'KaiTi', '楷体', 'STKaiti', '华文楷体', serif;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Segoe UI", Roboto, sans-serif;
   word-break: break-word;
+  padding: 6px 8px;
+  border-radius: 12px;
 }
 
 /* 所有标题（不管几级）统一样式：仅比正文稍大 */
@@ -1556,7 +1558,7 @@ onMounted(loadAll)
 .md-body :deep(h5),
 .md-body :deep(h6) {
   margin: 1.4em 0 0.7em;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
   color: var(--text-primary);
@@ -1844,7 +1846,7 @@ onMounted(loadAll)
   }
 
   .md-body {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.65;
   }
 
@@ -1854,7 +1856,7 @@ onMounted(loadAll)
   .md-body :deep(h4),
   .md-body :deep(h5),
   .md-body :deep(h6) {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .md-body :deep(.code-block) {

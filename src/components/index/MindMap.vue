@@ -21,12 +21,11 @@
     <p v-if="loading" class="mm-tip">数据加载中…</p>
     <p v-else-if="loadError" class="mm-tip">{{ loadError }}</p>
 
-    <!-- 画布区域：滚轮缩放 / 拖拽平移 / 点击节点折叠展开 -->
+    <!-- 画布区域：Ctrl + 加号 / 减号缩放 / 点击节点折叠展开 -->
     <div
       v-else
       ref="viewportRef"
       class="mm-viewport"
-      :class="{ dragging: dragging }"
       :style="bare ? { height: Math.max(layout.height + 80, 320) + 'px' } : undefined"
     >
       <div class="mm-stage" :style="stageStyle">
@@ -70,7 +69,7 @@
           </div>
         </div>
       </div>
-      <div v-if="!bare" class="mm-hint">滚轮缩放 · 拖拽平移 · 点击分支节点折叠 / 展开</div>
+      <div v-if="!bare" class="mm-hint">Ctrl + 加号 / 减号缩放 · 点击分支节点折叠 / 展开</div>
       <div v-if="!bare" class="mm-stat">{{ statText }}</div>
     </div>
   </div>
@@ -78,7 +77,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
-import api from '../api/article.js'
+import api from '../../api/article.js'
 
 // bare 模式：只渲染中间的思维图画布（无顶栏工具栏、无背景、无角落提示），
 // 高度铺满父容器，用于嵌入页面（如知识库页面）
@@ -180,6 +179,9 @@ function shade(hex, amt) {
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
+// depth 从 0 开始：根节点为第 1 级，因此默认展开到第 3 级对应 depth <= 2
+const DEFAULT_EXPAND_DEPTH = 2
+
 /* ---------------- 数据加载 ---------------- */
 const loading = ref(true)
 const loadError = ref('')
@@ -200,13 +202,14 @@ const buildTree = (data) => {
     (list || []).forEach((item) => {
       // 一级分支按顺序取色，深层继承父级颜色
       const color = depth === 1 ? COLORS[parent.children.length % COLORS.length] : parent.color
+      const hasChildren = typeof item !== 'string' && Array.isArray(item.children) && item.children.length > 0
       const node = {
         id: 'n' + (++uid),
         title: typeof item === 'string' ? item : item.title,
         depth,
         color,
         children: [],
-        collapsed: false
+        collapsed: depth >= DEFAULT_EXPAND_DEPTH && hasChildren
       }
       parent.children.push(node)
       if (typeof item !== 'string' && item.children) walk(item.children, node, depth + 1)
@@ -365,22 +368,21 @@ const eachNode = (n, fn) => {
   n.children.forEach((c) => eachNode(c, fn))
 }
 
-const setAllCollapsed = (v) => {
+const applyCollapsed = (isCollapsed) => {
   if (!root.value) return
   eachNode(root.value, (n) => {
-    if (n.depth > 0 && n.children.length) n.collapsed = v
+    if (n.depth > 0 && n.children.length) n.collapsed = isCollapsed(n)
   })
   layoutTick.value++
   nextTick(fitView)
 }
 
-const resetView = () => setAllCollapsed(false)
+const setAllCollapsed = (v) => applyCollapsed(() => v)
+const resetView = () => applyCollapsed((n) => n.depth >= DEFAULT_EXPAND_DEPTH)
 
-/* ---------------- 视图变换：缩放 + 平移 ---------------- */
+/* ---------------- 视图变换：缩放 ---------------- */
 const viewportRef = ref(null)
-const dragging = ref(false)
 const view = reactive({ scale: 1, tx: 0, ty: 0 })
-let drag = null
 let eventsBound = false
 
 const stageStyle = computed(() => ({
@@ -405,55 +407,42 @@ function fitView() {
   view.ty = (vp.clientHeight - layout.value.height * s) / 2
 }
 
-const onWheel = (e) => {
-  e.preventDefault()
+const zoomBy = (factor) => {
   const vp = viewportRef.value
   if (!vp) return
-  const r = vp.getBoundingClientRect()
-  const mx = e.clientX - r.left, my = e.clientY - r.top
   const old = view.scale
-  const next = clamp(old * (e.deltaY < 0 ? 1.1 : 1 / 1.1), 0.2, 2.6)
-  // 以鼠标位置为中心缩放
-  view.tx = mx - (mx - view.tx) * (next / old)
-  view.ty = my - (my - view.ty) * (next / old)
+  const next = clamp(old * factor, 0.2, 2.6)
+  if (next === old) return
+  // 以视口中心缩放，保持画布中心位置不变
+  const cx = vp.clientWidth / 2
+  const cy = vp.clientHeight / 2
+  view.tx = cx - (cx - view.tx) * (next / old)
+  view.ty = cy - (cy - view.ty) * (next / old)
   view.scale = next
 }
 
-const onStageMousedown = (e) => {
-  if (e.target.closest('.mm-node')) return
-  drag = { x: e.clientX - view.tx, y: e.clientY - view.ty }
-  dragging.value = true
-}
-
-const onWindowMousemove = (e) => {
-  if (!drag) return
-  view.tx = e.clientX - drag.x
-  view.ty = e.clientY - drag.y
-}
-
-const onWindowMouseup = () => {
-  drag = null
-  dragging.value = false
+const onKeydown = (e) => {
+  if (!e.ctrlKey || e.altKey || e.metaKey) return
+  let factor
+  if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') {
+    factor = 1.1
+  } else if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
+    factor = 1 / 1.1
+  } else {
+    return
+  }
+  e.preventDefault()
+  zoomBy(factor)
 }
 
 const bindEvents = () => {
-  const vp = viewportRef.value
-  if (!vp || eventsBound) return
+  if (eventsBound || !viewportRef.value) return
   eventsBound = true
-  vp.addEventListener('wheel', onWheel, { passive: false })
-  vp.addEventListener('mousedown', onStageMousedown)
-  window.addEventListener('mousemove', onWindowMousemove)
-  window.addEventListener('mouseup', onWindowMouseup)
+  window.addEventListener('keydown', onKeydown)
 }
 
 const unbindEvents = () => {
-  const vp = viewportRef.value
-  if (vp && eventsBound) {
-    vp.removeEventListener('wheel', onWheel)
-    vp.removeEventListener('mousedown', onStageMousedown)
-  }
-  window.removeEventListener('mousemove', onWindowMousemove)
-  window.removeEventListener('mouseup', onWindowMouseup)
+  window.removeEventListener('keydown', onKeydown)
   eventsBound = false
 }
 
@@ -603,14 +592,9 @@ onUnmounted(() => {
   position: relative;
   flex: 1;
   overflow: hidden;
-  cursor: grab;
   background-color: #f4f7fb;
   background-image: radial-gradient(#cfd9e8 1px, transparent 1px);
   background-size: 22px 22px;
-}
-
-.mm-viewport.dragging {
-  cursor: grabbing;
 }
 
 .mm-stage {

@@ -3,7 +3,8 @@
 // export const API_BASE_URL = import.meta.env.PROD
 //   ? 'https://www.mpgapay.cn/website'
 //   : 'http://localhost:8014/website'
-export const API_BASE_URL = 'http://localhost:8014/website'
+// export const API_BASE_URL = 'http://localhost:8014/website'
+export const API_BASE_URL ='https://www.mpgapay.cn/website'
 // API 接口路径配置
 export const API_PATHS = {
   // 文章相关

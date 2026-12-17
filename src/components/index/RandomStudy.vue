@@ -13,8 +13,9 @@
     <main class="page-main">
       <div class="container">
         <header class="page-header">
+          <p class="page-eyebrow">RANDOM / STUDY</p>
           <h1 class="page-title">摇一摇</h1>
-          <p class="page-desc"> 看一看, 走过路过不要错过</p>
+          <p class="page-desc">看一看，走过路过不要错过</p>
         </header>
 
         <!-- 摇一摇主区 -->
@@ -114,15 +115,20 @@
 
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
-import StudyChapterCard from './StudyChapterCard.vue'
-import Navbar from './Navbar.vue'
-import BgScenery from './BgScenery.vue'
-import api from '../api/article.js'
-import { useTheme } from '../composables/useTheme.js'
+import { useRouter } from 'vue-router'
+import StudyChapterCard from '../component/StudyChapterCard.vue'
+import Navbar from '../component/Navbar.vue'
+import BgScenery from '../component/BgScenery.vue'
+import api from '../../api/article.js'
+import { useTheme } from '../../composables/useTheme.js'
 
 // 接入网站主题体系（服务端主题 + 全局切换），与其他页面保持一致
 useTheme()
 
+const router = useRouter()
+const handleNavigate = (menu) => {
+  if (menu === '首页') router.push('/')
+}
 
 // ========== 摇一摇状态 ==========
 const rolling = ref(false)
@@ -289,25 +295,35 @@ onUnmounted(() => {
   padding: 60px 0 100px;
 }
 
+/* 标题区按 eyebrow / 标题 / 描述三层纵向排列 */
 .page-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  display: block;
   padding: 40px 0 12px;
 }
 
+.page-eyebrow {
+  margin: 0 0 18px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
 .page-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
   margin: 0;
-  flex-shrink: 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 2px;
+  color: var(--text-primary);
 }
 
 .page-desc {
-  font-size: 15px;
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
   color: var(--text-muted);
-  margin: 0;
 }
 
 /* ========== 摇一摇按钮区 ========== */
@@ -674,5 +690,29 @@ onUnmounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 768px) {
+  .page-main {
+    padding-top: 36px;
+  }
+
+  .page-header {
+    padding: 24px 0 10px;
+  }
+
+  .page-eyebrow {
+    margin-bottom: 12px;
+    font-size: 9px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .page-desc {
+    margin-top: 12px;
+  }
 }
 </style>

@@ -242,9 +242,9 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import api from '../api/article.js'
-import { renderMarkdown } from '../utils/markdown.js'
-import { burstConfetti } from '../utils/confetti.js'
+import api from '../../api/article.js'
+import { renderMarkdown } from '../../utils/markdown.js'
+import { burstConfetti } from '../../utils/confetti.js'
 
 // 通用小节卡片：调用方只需传小节 id，
 // 组件内部按 id 自行加载详情（笔记名 / 标题 / 正文 / 关注状态）与打卡数据

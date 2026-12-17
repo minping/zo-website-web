@@ -265,9 +265,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { getApiDetail, methodColors } from '../api/modules'
-import Navbar from './Navbar.vue'
-import Footer from './Footer.vue'
+import { getApiDetail, methodColors } from '../../api/modules'
+import Navbar from '../component/Navbar.vue'
+import Footer from '../component/Footer.vue'
 
 const router = useRouter()
 const route = useRoute()
