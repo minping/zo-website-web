@@ -12,10 +12,12 @@
     <!-- 页面主体 -->
     <main class="page-main">
       <div class="container">
-        <div class="domain-head">
-          <h1 class="domain-title">学习域</h1>
-          <span class="domain-sub">记忆宫殿</span>
-        </div>
+        <!-- 页面标题：三行头部，样式对齐知识笔记页 -->
+        <header class="page-header">
+          <p class="page-eyebrow">STUDY / MEMORY PALACE</p>
+          <h1 class="page-title">学习域</h1>
+          <p class="page-desc">记忆宫殿</p>
+        </header>
 
         <!-- 本周每日学习概况：周一 ~ 周日柱状图 -->
         <div class="week-chart">
@@ -178,7 +180,7 @@ const statCards = ref([
     icon: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'
   },
   {
-    key: 'easy', field: 'easy', type: 5, label: '易标记', value: 0, unit: '次', desc: '最近连续三次标记为 Easy',
+    key: 'easy', field: 'easy', type: 5, label: '易标记', value: 0, unit: '次', desc: '头次学习标记为 Easy',
     // 易标记：星光
     icon: '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>'
   },
@@ -453,13 +455,14 @@ onUnmounted(() => {
   min-height: 100vh;
   position: relative;
   overflow-x: clip;
+  /* 为 fixed 导航栏预留空间 */
+  padding-top: 64px;
 }
 
-/* 顶部留出 fixed 导航栏的高度（64px）+ 呼吸空间，避免内容被压在导航栏下 */
 .page-main {
   position: relative;
   z-index: 1;
-  padding: 88px 0 80px;
+  padding: 0 0 80px;
 }
 
 .container {
@@ -468,22 +471,33 @@ onUnmounted(() => {
   padding: 0 24px;
 }
 
-.domain-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 22px;
+/* ========== 页面标题：eyebrow / 标题 / 描述三行，样式对齐 NotesPage ========== */
+.page-header {
+  padding: 48px 0 30px;
 }
 
-.domain-title {
+.page-eyebrow {
+  margin: 0 0 18px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.page-title {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 2px;
   color: var(--text-primary);
 }
 
-.domain-sub {
-  font-size: 13px;
+.page-desc {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
   color: var(--text-muted);
 }
 
@@ -906,30 +920,31 @@ onUnmounted(() => {
 .stat-flow { --cell-color: #f59e0b; }
 .stat-cancelflow { --cell-color: #64748b; }
 
-/* 复用站点统一的背景装饰（与摇一摇页一致） */
+/* 背景光晕：与知识笔记页保持一致 */
 
 .bg-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.35;
+  filter: blur(120px);
+  opacity: 0.15;
   pointer-events: none;
+  z-index: 0;
 }
 
 .bg-glow-1 {
-  top: -120px;
-  left: -80px;
-  width: 380px;
-  height: 380px;
+  width: 500px;
+  height: 500px;
   background: var(--accent-primary);
+  top: -100px;
+  right: -100px;
 }
 
 .bg-glow-2 {
-  bottom: -140px;
-  right: -80px;
-  width: 420px;
-  height: 420px;
+  width: 400px;
+  height: 400px;
   background: var(--accent-secondary);
+  bottom: -80px;
+  left: -80px;
 }
 
 /* 回到顶部 */
@@ -979,11 +994,29 @@ onUnmounted(() => {
 /* 窄屏：仍保持 2 列 3 行，只收紧间距与字号 */
 @media (max-width: 560px) {
   .page-main {
-    padding: 80px 0 56px;
+    padding-bottom: 56px;
   }
 
   .container {
     padding: 0 16px;
+  }
+
+  .page-header {
+    padding: 32px 0 20px;
+  }
+
+  .page-eyebrow {
+    margin-bottom: 12px;
+    font-size: 9px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .page-desc {
+    margin-top: 12px;
   }
 
   .stats-table {
@@ -1000,10 +1033,6 @@ onUnmounted(() => {
 
   .stat-desc {
     font-size: 11px;
-  }
-
-  .domain-title {
-    font-size: 22px;
   }
 
   .week-chart {

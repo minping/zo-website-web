@@ -1,15 +1,23 @@
 // API 配置文件
 // 后端接口地址（开发环境 / 生产环境自动切换）
-// export const API_BASE_URL = import.meta.env.PROD
-//   ? 'https://www.mpgapay.cn/website'
-//   : 'http://localhost:8014/website'
+export const API_BASE_URL = import.meta.env.PROD
+  ? 'https://www.mpgapay.cn/website'
+  : 'http://localhost:8014/website'
 // export const API_BASE_URL = 'http://localhost:8014/website'
-export const API_BASE_URL ='https://www.mpgapay.cn/website'
+// export const API_BASE_URL ='https://www.mpgapay.cn/website'
 // API 接口路径配置
 export const API_PATHS = {
   // 文章相关
   articles: '/index/article/queryIndexArticle',
   allArticles: '/index/article/queryAllArticle',
+  // 文章总数（支持 tag 标签 id / searchValue 关键词筛选，返回 data.count）
+  allArticleCount: (tag = '', searchValue = '') => {
+    const query = new URLSearchParams()
+    if (tag) query.set('tag', tag)
+    if (searchValue) query.set('searchValue', searchValue)
+    const qs = query.toString()
+    return `/index/article/queryAllArticleCount${qs ? `?${qs}` : ''}`
+  },
   articleDetail: (id) => `/index/article/queryArticleDetail?id=${id}`,
   queryRecommendArticle: (id) => `/index/article/queryRecommendArticle?id=${id}`,
   articleLike: (id) => `/index/article/likeArticle?id=${id}`,

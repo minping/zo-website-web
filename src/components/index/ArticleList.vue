@@ -16,7 +16,7 @@
         <h1 class="page-title">技术文章</h1>
         <p class="page-desc">总该写点什么吧 —— 记录踩过的坑、读过的源码，和一点点思考。</p>
         <div class="page-stats">
-          <span>{{ allArticles.length }} 篇文章</span>
+          <span>{{ totalCount }} 篇文章</span>
           <span class="stat-dot">·</span>
           <span>{{ tagOptions.length }} 个标签</span>
           <span class="stat-dot">·</span>
@@ -29,49 +29,30 @@
     <section class="article-sections">
       <div class="container">
 
-        <!-- 检索栏：下划线输入，支持标题与关键词 -->
-        <div v-if="!loading" class="filter-bar">
+        <!-- 检索栏：下划线输入，点击筛选或按回车后应用关键词 -->
+        <div v-if="!initialLoading" class="filter-bar">
           <div class="search-box">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <line x1="20" y1="20" x2="16" y2="16" />
             </svg>
             <input
-              v-model="searchQuery"
+              v-model="searchInput"
               type="text"
               placeholder="搜索文章标题、关键词..."
+              @keyup.enter="applySearch"
             />
           </div>
+          <button type="button" class="search-submit" title="确认筛选" @click="applySearch">筛选</button>
         </div>
 
         <!-- 加载状态 -->
-        <div v-if="loading" class="loading-state">
+        <div v-if="initialLoading" class="loading-state">
           <div class="loading-spinner"></div>
           <span>加载中...</span>
         </div>
 
-        <!-- 检索空结果 -->
-        <div v-else-if="filteredArticles.length === 0 && (searchQuery || selectedTag)" class="empty-state">
-          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <p>未找到匹配的文章</p>
-        </div>
-
-        <!-- 空状态 -->
-        <div v-else-if="allArticles.length === 0" class="empty-state">
-          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-          </svg>
-          <p>暂无文章</p>
-        </div>
-
-        <!-- 文章内容区（有结果时显示） -->
+        <!-- 文章内容区 -->
         <div v-else class="article-layout">
           <!-- 标签筛选：桌面为竖排列表，窄屏为横向滑动 chip -->
           <aside class="article-sidebar">
@@ -85,16 +66,16 @@
                 @click="selectTag('')"
               >
                 <span class="sidebar-tag-name">全部文章</span>
-                <span class="sidebar-tag-count">{{ allArticles.length }}</span>
+                <span class="sidebar-tag-count">{{ totalTagCount }}</span>
               </button>
               <button
                 v-for="tag in tagOptions"
-                :key="tag.name"
+                :key="tag.id"
                 type="button"
                 class="sidebar-tag-item"
-                :class="{ active: selectedTag === tag.name }"
-                :aria-pressed="selectedTag === tag.name"
-                @click="selectTag(tag.name)"
+                :class="{ active: selectedTag === tag.id }"
+                :aria-pressed="selectedTag === tag.id"
+                @click="selectTag(tag.id)"
               >
                 <span class="sidebar-tag-name">{{ tag.name }}</span>
                 <span class="sidebar-tag-count">{{ tag.count }}</span>
@@ -106,20 +87,35 @@
           <div class="article-main">
             <div class="list-toolbar">
               <span class="list-count">
-                共 {{ filteredArticles.length }} 篇 · 第
-                <button type="button" class="page-nav" :disabled="currentPage === 1" aria-label="上一页" @click="currentPage--">‹</button>
+                共 {{ totalCount }} 篇 · 第
+                <button type="button" class="page-nav" :disabled="currentPage === 1" aria-label="上一页" title="上一页" @click="currentPage--">‹</button>
                 {{ currentPage }} / {{ totalPages }}
-                <button type="button" class="page-nav" :disabled="currentPage === totalPages" aria-label="下一页" @click="currentPage++">›</button>
+                <button type="button" class="page-nav" :disabled="currentPage === totalPages" aria-label="下一页" title="下一页" @click="currentPage++">›</button>
                 页
               </span>
-              <button type="button" class="sort-toggle" @click="toggleSort">
-                按发布时间{{ sortDescending ? '降序 ↓' : '升序 ↑' }}
-              </button>
             </div>
 
-            <div class="article-groups">
+            <!-- 空状态只替换列表内容，保留左侧标签与分页栏 -->
+            <div v-if="articles.length === 0 && (searchQuery || selectedTag)" class="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <p>未找到匹配的文章</p>
+            </div>
+            <div v-else-if="totalCount === 0" class="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+              <p>暂无文章</p>
+            </div>
+            <div v-else class="article-groups">
               <article
-                v-for="article in visibleArticles"
+                v-for="article in articles"
                 :key="article.id"
                 class="article-list-item"
                 @click="goToArticle(article)"
@@ -132,7 +128,7 @@
                     <span>{{ formatArticleTime(article.date) }}</span>
                     <span class="meta-slash">/</span>
                     <span>{{ article.readTime }} 分钟阅读</span>
-                    <span class="article-list-tag" :style="{ color: tagColorMap[article.tag] }">{{ article.tag }}</span>
+                    <span class="article-list-tag" :style="{ color: tagColorMap[article.tagValue] || tagColorMap[article.tag] }">{{ article.tag }}</span>
                   </div>
                 </div>
               </article>
@@ -157,145 +153,151 @@ import Footer from '../component/Footer.vue'
 
 const router = useRouter()
 
-const loading = ref(true)
-const allArticles = ref([])
+// 仅首次数据加载显示整页加载态；后续切页/筛选保留现有 DOM，避免页面跳动
+const initialLoading = ref(true)
+// 当前页文章：由服务端按 tag/pageNum/pageSize 返回，固定每页 5 条
+const articles = ref([])
+// 文章总数：来自 /index/article/queryAllArticleCount 的 data.count
+const totalCount = ref(0)
+const latestUpdate = ref('—')
 
-// 检索
+// 检索：searchInput 为输入框内容，searchQuery 为已确认并传给服务端的关键词
+const searchInput = ref('')
 const searchQuery = ref('')
+// 选中标签的 tag_id（来自 /index/article/queryAllTagStatics）
 const selectedTag = ref('')
 
-// 列表分页与排序：默认沿用接口顺序（发布时间降序）
-const currentPage = ref(1)
-const sortDescending = ref(true)
-const PAGE_SIZE = 9
+// 确认筛选：点击按钮或按回车后才应用关键词并回到第 1 页
+const applySearch = () => {
+  searchQuery.value = searchInput.value.trim()
+  currentPage.value = 1
+}
 
-// 所有可用标签（从接口获取，含颜色）
-const availableTags = ref([])
+// 分页：页码与每页条数传给接口，列表顺序完全由接口决定
+const currentPage = ref(1)
+const PAGE_SIZE = 5
+
+// 左侧标签统计（接口 /index/article/queryAllTagStatics）
+const tagOptions = ref([])
+
+// 「全部文章」数量 = 各标签文章数之和，固定不随搜索/筛选变化
+const totalTagCount = computed(() =>
+  tagOptions.value.reduce((sum, t) => sum + (Number(t.count) || 0), 0)
+)
 
 // 点击标签筛选（再次点击同一标签取消筛选）
-const selectTag = (tag) => {
-  selectedTag.value = selectedTag.value === tag ? '' : tag
+const selectTag = (tagId) => {
+  selectedTag.value = selectedTag.value === tagId ? '' : tagId
+  currentPage.value = 1
 }
 
 // 列表元信息：2026.11.26 · 19:51 / 10 分钟阅读
 const formatArticleDate = (date) => String(date || '').slice(0, 10).replace(/-/g, '.')
 const formatArticleTime = (date) => String(date || '').slice(11, 16)
 
-const toggleSort = () => {
-  sortDescending.value = !sortDescending.value
-  currentPage.value = 1
-}
-
-watch([searchQuery, selectedTag], () => {
-  currentPage.value = 1
-})
-
-// 标签名 → 颜色映射，用于分组圆点和文章标签着色
+// 标签 id / 名称 → 颜色映射，用于文章标签着色
 const tagColorMap = computed(() => {
   const map = {}
-  availableTags.value.forEach((t) => {
+  tagOptions.value.forEach((t) => {
+    map[t.id] = t.color
     map[t.name] = t.color
   })
   return map
 })
 
-onMounted(() => {
-  fetchArticles()
-  fetchTags()
-})
-
-// 过滤后的文章：仅做筛选，保持接口返回顺序
-const filteredArticles = computed(() => {
-  let filtered = allArticles.value
-
-  if (searchQuery.value.trim()) {
-    const keyword = searchQuery.value.trim().toLowerCase()
-    filtered = filtered.filter(a => a.title && a.title.toLowerCase().includes(keyword))
-  }
-
-  if (selectedTag.value) {
-    filtered = filtered.filter(a => a.tag === selectedTag.value)
-  }
-
-  return filtered
-})
-
-// 侧栏标签选项：按文章首次出现的顺序统计，不改动文章列表顺序
-const tagOptions = computed(() => {
-  const counts = {}
-  allArticles.value.forEach((article) => {
-    const name = article.tag || '未分类'
-    counts[name] = (counts[name] || 0) + 1
-  })
-  return Object.keys(counts).map(name => ({
-    name,
-    count: counts[name],
-    color: tagColorMap.value[name]
-  }))
-})
-
-// 页头统计：按文章日期取最近更新
-const latestUpdate = computed(() => {
-  const dates = allArticles.value
-    .map(article => String(article.date || '').slice(0, 10))
-    .filter(Boolean)
-    .sort()
-  return dates.length ? dates[dates.length - 1].replace(/-/g, '.') : '—'
-})
-
-// 默认保持接口顺序，切换升序时仅反转当前筛选结果
-const sortedArticles = computed(() => {
-  return sortDescending.value
-    ? filteredArticles.value
-    : [...filteredArticles.value].reverse()
-})
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredArticles.value.length / PAGE_SIZE)))
-
-const visibleArticles = computed(() => {
-  const start = (currentPage.value - 1) * PAGE_SIZE
-  return sortedArticles.value.slice(start, start + PAGE_SIZE)
-})
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / PAGE_SIZE)))
 
 const goToArticle = (article) => {
   router.push(`/article/${article.id}`)
 }
 
-// 获取所有文章
-const fetchArticles = async () => {
-  try {
-    loading.value = true
-    const res = await api.getAllArticles()
-    // 兼容 res.success 和 res.data 两种判断方式
-    const data = res.success ? res.data : (res.data ? res.data : [])
-    if (res.success || res.data) {
-      allArticles.value = data
-      currentPage.value = 1
-      sortDescending.value = true
-    } else {
-      console.warn('ArticleList 接口未返回有效数据:', res)
-    }
-  } catch (error) {
-    console.error('获取文章列表失败:', error)
-  } finally {
-    loading.value = false
+const handleNavigate = (menu) => {
+  if (menu === '首页') {
+    router.push('/')
   }
 }
 
-// 获取所有标签
+// 获取左侧标签统计
 const fetchTags = async () => {
   try {
-    const res = await api.getIndexArticleTags()
-    if (res.success) {
-      availableTags.value = (res.data || []).map(t => ({
+    const res = await api.getAllTagStatics()
+    if (res.success && Array.isArray(res.data)) {
+      tagOptions.value = res.data.map(t => ({
+        id: t.id,
         name: t.name,
-        color: t.color || '#6366f1'
+        color: t.color,
+        count: t.articleCount
       }))
     }
   } catch (error) {
     console.error('获取标签列表失败:', error)
   }
 }
+
+// 总数只与筛选条件（标签 / 关键词）有关，与页码无关；seq 防止旧响应覆盖新结果
+let countSeq = 0
+let articleSeq = 0
+
+const fetchCount = async () => {
+  const seq = ++countSeq
+  try {
+    const res = await api.getAllArticleCount({
+      tag: selectedTag.value,
+      searchValue: searchQuery.value.trim()
+    })
+    if (seq !== countSeq) return
+    totalCount.value = Number(res.data?.count ?? 0)
+  } catch (error) {
+    if (seq === countSeq) {
+      console.error('获取文章总数失败:', error)
+      totalCount.value = 0
+    }
+  }
+}
+
+// 列表顺序完全沿用接口返回，前端不做排序或反转
+const fetchArticles = async () => {
+  const seq = ++articleSeq
+  try {
+    const res = await api.getAllArticles({
+      tag: selectedTag.value,
+      searchValue: searchQuery.value.trim(),
+      pageNum: currentPage.value,
+      pageSize: PAGE_SIZE
+    })
+    if (seq !== articleSeq) return
+    const list = Array.isArray(res.data) ? res.data : []
+    articles.value = list
+    // 首次无筛选第 1 页时记录全站最近更新日期，供页头统计展示
+    if (!selectedTag.value && !searchQuery.value.trim() && currentPage.value === 1 && list[0]?.date) {
+      latestUpdate.value = String(list[0].date).slice(0, 10).replace(/-/g, '.')
+    }
+  } catch (error) {
+    if (seq === articleSeq) {
+      console.error('获取文章列表失败:', error)
+      articles.value = []
+    }
+  } finally {
+    if (seq === articleSeq) {
+      initialLoading.value = false
+    }
+  }
+}
+
+// 仅筛选条件变化时才重算总数；翻页只请求当前页列表
+watch([selectedTag, searchQuery], () => {
+  fetchCount()
+})
+
+watch([currentPage, selectedTag, searchQuery], () => {
+  fetchArticles()
+})
+
+onMounted(() => {
+  fetchCount()
+  fetchArticles()
+  fetchTags()
+})
 
 </script>
 
@@ -380,10 +382,11 @@ const fetchTags = async () => {
   opacity: 0.6;
 }
 
-/* 检索栏：下划线输入 */
+/* 检索栏：下划线输入 + 确认筛选按钮 */
 .filter-bar {
   display: flex;
   align-items: center;
+  gap: 12px;
   margin-bottom: 36px;
   padding: 0;
   border: none;
@@ -392,8 +395,8 @@ const fetchTags = async () => {
 }
 
 .search-box {
-  flex: 0 0 auto;
-  width: min(100%, 460px);
+  flex: 1 1 auto;
+  max-width: 460px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -429,6 +432,26 @@ const fetchTags = async () => {
 
 .search-box input::placeholder {
   color: var(--text-secondary);
+}
+
+.search-submit {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.search-submit:hover {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
 }
 
 /* 文章区域 */
@@ -506,7 +529,6 @@ const fetchTags = async () => {
 .list-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
   margin-bottom: 18px;
   padding-bottom: 14px;
@@ -515,23 +537,38 @@ const fetchTags = async () => {
   color: var(--text-secondary);
 }
 
-.page-nav,
-.sort-toggle {
-  padding: 0 3px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+.list-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.page-nav:hover:not(:disabled) {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background: var(--accent-glow);
 }
 
 .page-nav:disabled {
   opacity: 0.35;
   cursor: default;
-}
-
-.sort-toggle:hover {
-  color: var(--accent-primary);
 }
 
 .article-list-tag {
@@ -581,20 +618,24 @@ const fetchTags = async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 80px 0;
+  justify-content: flex-start;
+  min-height: 505px;
+  padding: 10px 0 80px;
   color: var(--text-secondary);
-  gap: 16px;
+  gap: 8px;
 }
 
 .empty-state svg {
+  width: 36px;
+  height: 36px;
   opacity: 0.5;
 }
 
-/* 文章列表：只保留行分隔线 */
+/* 文章列表：只保留行分隔线；固定最小高度避免末页条数少时页面跳动 */
 .article-groups {
   display: flex;
   flex-direction: column;
+  min-height: 505px;
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -712,13 +753,18 @@ const fetchTags = async () => {
 @media (max-width: 992px) {
   .article-layout {
     flex-direction: column;
+    align-items: stretch;
     gap: 28px;
+  }
+
+  .article-sidebar,
+  .article-main {
+    width: 100%;
   }
 
   .article-sidebar {
     flex: none;
     position: static;
-    width: 100%;
   }
 
   .section-eyebrow {
@@ -788,13 +834,20 @@ const fetchTags = async () => {
     margin-bottom: 28px;
   }
 
-  .search-box {
-    width: 100%;
-  }
-
   .list-toolbar {
     gap: 12px;
     font-size: 11px;
+  }
+
+  /* 触摸端放大分页点击区 */
+  .page-nav {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .article-groups,
+  .empty-state {
+    min-height: 441px;
   }
 
   .article-list-item {
@@ -842,10 +895,6 @@ const fetchTags = async () => {
 
   .list-toolbar {
     align-items: flex-start;
-  }
-
-  .sort-toggle {
-    white-space: nowrap;
   }
 
   .article-list-meta {

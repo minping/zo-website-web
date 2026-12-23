@@ -259,6 +259,8 @@ onUnmounted(() => {
 .random-study-page {
   position: relative;
   min-height: 100vh;
+  /* 为 fixed 导航栏预留空间 */
+  padding-top: 64px;
 }
 
 /* ========== 背景效果（与全站一致） ========== */
@@ -292,13 +294,13 @@ onUnmounted(() => {
 .page-main {
   position: relative;
   z-index: 1;
-  padding: 60px 0 100px;
+  padding: 0 0 100px;
 }
 
-/* 标题区按 eyebrow / 标题 / 描述三层纵向排列 */
+/* 标题区按 eyebrow / 标题 / 描述三层纵向排列，节奏与 NotesPage 一致 */
 .page-header {
   display: block;
-  padding: 40px 0 12px;
+  padding: 48px 0 24px;
 }
 
 .page-eyebrow {
@@ -694,11 +696,15 @@ onUnmounted(() => {
 
 @media (max-width: 768px) {
   .page-main {
-    padding-top: 36px;
+    padding-bottom: 72px;
   }
 
   .page-header {
-    padding: 24px 0 10px;
+    padding: 32px 0 20px;
+  }
+
+  .shake-zone {
+    margin-top: 10px;
   }
 
   .page-eyebrow {

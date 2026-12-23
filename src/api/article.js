@@ -61,11 +61,19 @@ const uploadRequest = async (path, formData) => {
 
 // API 接口
 export const api = {
-  // 获取所有文章（index 端）
+  // 获取文章列表（index 端）
+  // params 支持 tag（标签 id）、searchValue（关键词）、pageNum（页码）、pageSize（每页条数）
+  // 不传参数时取全量，兼容 ArticleDetail 等旧调用
   // 新接口返回扁平数组：data: [{ zo_website_article_id, title, tag_value, tag_text, ... }]
   // 兼容旧结构 { 标签名: [articles...] }
-  async getAllArticles() {
-    const res = await request(API_PATHS.allArticles)
+  async getAllArticles(params = {}) {
+    const query = new URLSearchParams()
+    if (params.tag) query.set('tag', params.tag)
+    if (params.searchValue) query.set('searchValue', params.searchValue)
+    if (params.pageNum != null) query.set('pageNum', String(params.pageNum))
+    if (params.pageSize != null) query.set('pageSize', String(params.pageSize))
+    const qs = query.toString()
+    const res = await request(qs ? `${API_PATHS.allArticles}?${qs}` : API_PATHS.allArticles)
     const raw = res.data || res
     const normalize = (item, fallbackTag) => ({
       id: item.zo_website_article_id,
@@ -94,6 +102,14 @@ export const api = {
     }
     res.data = list
     return res
+  },
+
+  // 获取文章总数（index 端，返回 data.count）
+  // params 支持 tag（标签 id）、searchValue（关键词），与 getAllArticles 筛选条件保持一致
+  async getAllArticleCount(params = {}) {
+    const tag = params.tag || ''
+    const searchValue = params.searchValue || ''
+    return await request(API_PATHS.allArticleCount(tag, searchValue))
   },
 
   // 获取文章列表（首页）

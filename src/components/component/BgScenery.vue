@@ -7,11 +7,7 @@
       <span class="art art-star st-2"></span>
       <span class="art art-star st-3"></span>
       <span class="art art-star st-4"></span>
-      <svg class="art-svg art-mountains" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 320 V230 L220 110 L420 260 L640 160 L860 280 L1100 130 L1440 300 V320 Z" style="fill:var(--text-secondary);opacity:.16"/>
-        <path d="M0 320 V270 L320 190 L560 290 L900 210 L1200 300 L1440 260 V320 Z" style="fill:var(--text-secondary);opacity:.22"/>
-      </svg>
-      <svg class="art-svg art-pine art-pine-l" viewBox="0 0 90 120">
+      <!-- <svg class="art-svg art-pine art-pine-l" viewBox="0 0 90 120">
         <path d="M45 8 L80 62 H10 Z" style="fill:var(--text-secondary);opacity:.2"/>
         <path d="M45 34 L84 92 H6 Z" style="fill:var(--text-secondary);opacity:.3"/>
         <path d="M45 62 L90 120 H0 Z" style="fill:var(--text-secondary);opacity:.42"/>
@@ -20,7 +16,7 @@
         <path d="M45 8 L80 62 H10 Z" style="fill:var(--text-secondary);opacity:.2"/>
         <path d="M45 34 L84 92 H6 Z" style="fill:var(--text-secondary);opacity:.3"/>
         <path d="M45 62 L90 120 H0 Z" style="fill:var(--text-secondary);opacity:.42"/>
-      </svg>
+      </svg> -->
     </template>
 
     <!-- ======== 亮色：晨光 · 云 · 气球 ======== -->
@@ -35,9 +31,6 @@
         <ellipse cx="32" cy="30" rx="27" ry="14"/>
         <ellipse cx="62" cy="22" rx="25" ry="16"/>
         <ellipse cx="92" cy="32" rx="22" ry="11"/>
-      </svg>
-      <svg class="art-svg art-hills" viewBox="0 0 1440 200" preserveAspectRatio="none">
-        <path d="M0 200 V120 Q180 40 380 110 T760 100 T1140 120 T1440 90 V200 Z" style="fill:var(--accent-primary);opacity:.12"/>
       </svg>
       <svg class="art-svg art-balloon art-floaty" viewBox="0 0 90 120">
         <ellipse cx="45" cy="40" rx="26" ry="32" style="fill:var(--accent-secondary);opacity:.5"/>
@@ -54,20 +47,17 @@
         <ellipse cx="62" cy="22" rx="25" ry="16"/>
         <ellipse cx="92" cy="32" rx="22" ry="11"/>
       </svg>
-      <svg class="art-svg art-leafy-tree art-tree-l" viewBox="0 0 110 150">
+      <!-- <svg class="art-svg art-leafy-tree art-tree-l" viewBox="0 0 110 150">
         <path d="M48 150 L50 110" style="stroke:var(--accent-primary);stroke-width:7;stroke-linecap:round;opacity:.5"/>
         <ellipse cx="50" cy="78" rx="34" ry="30" style="fill:var(--accent-primary);opacity:.4"/>
         <ellipse cx="34" cy="92" rx="24" ry="22" style="fill:var(--accent-primary);opacity:.3"/>
         <ellipse cx="68" cy="94" rx="24" ry="22" style="fill:var(--accent-primary);opacity:.36"/>
-      </svg>
-      <svg class="art-svg art-pine art-pine-r" viewBox="0 0 90 120">
+      </svg> -->
+      <!-- <svg class="art-svg art-pine art-pine-r" viewBox="0 0 90 120">
         <path d="M45 8 L80 62 H10 Z" style="fill:var(--accent-primary);opacity:.4"/>
         <path d="M45 34 L84 92 H6 Z" style="fill:var(--accent-primary);opacity:.5"/>
         <path d="M45 62 L90 120 H0 Z" style="fill:var(--accent-primary);opacity:.62"/>
-      </svg>
-      <svg class="art-svg art-grass" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path d="M0 120 V80 Q180 20 380 70 T760 55 T1140 80 T1440 60 V120 Z" style="fill:var(--accent-secondary);opacity:.22"/>
-      </svg>
+      </svg> -->
       <svg class="art-svg art-leaf art-leaf1" viewBox="0 0 30 40">
         <path d="M15 38 C8 28 9 12 15 4 C21 12 22 28 15 38 Z" style="fill:var(--accent-primary);opacity:.55"/>
       </svg>
@@ -89,17 +79,14 @@
         <ellipse cx="62" cy="22" rx="25" ry="16"/>
         <ellipse cx="92" cy="32" rx="22" ry="11"/>
       </svg>
-      <svg class="art-svg art-windmill" viewBox="0 0 140 240">
+      <!-- <svg class="art-svg art-windmill" viewBox="0 0 140 240">
         <g class="blades">
           <rect x="63" y="8" width="14" height="164" rx="7" style="fill:#ffffff;opacity:.95"/>
           <rect x="1" y="81" width="138" height="14" rx="7" style="fill:#ffffff;opacity:.95"/>
         </g>
         <circle cx="70" cy="90" r="7" style="fill:var(--accent-secondary);opacity:.9"/>
         <path d="M64 150 h12 v85 h-12 Z" style="fill:var(--text-muted);opacity:.6"/>
-      </svg>
-      <svg class="art-svg art-grass art-summer-ground" viewBox="0 0 1440 140" preserveAspectRatio="none">
-        <path d="M0 140 V100 Q240 40 480 90 T960 80 T1440 90 V140 Z" style="fill:var(--accent-secondary);opacity:.28"/>
-      </svg>
+      </svg> -->
     </template>
 
     <!-- ======== 赛博朋克：霓虹都市 ======== -->
@@ -163,12 +150,12 @@
       <span class="art art-star art-star-cream p2"></span>
       <span class="art art-star art-star-cream p3"></span>
       <!-- 底部双层波浪：薄荷 + 桃粉 -->
-      <svg class="art-svg art-wave art-wave-mint" viewBox="0 0 1440 90" preserveAspectRatio="none">
+      <!-- <svg class="art-svg art-wave art-wave-mint" viewBox="0 0 1440 90" preserveAspectRatio="none">
         <path d="M0 90 V42 Q120 12 240 42 T480 42 T720 42 T960 42 T1200 42 T1440 42 V90 Z" style="fill:#8fdcc4;opacity:.2"/>
       </svg>
       <svg class="art-svg art-wave art-wave-pink" viewBox="0 0 1440 70" preserveAspectRatio="none">
         <path d="M0 70 V36 Q120 8 240 36 T480 36 T720 36 T960 36 T1200 36 T1440 36 V70 Z" style="fill:var(--accent-secondary);opacity:.24"/>
-      </svg>
+      </svg> -->
     </template>
   </div>
 </template>
@@ -323,22 +310,6 @@ const themeClass = computed(() => `theme-${theme.value}`)
 
 /* ---------- 主题定位 ---------- */
 
-/* 远山（亮色主题底部缓坡） */
-.art-hills {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 240px;
-}
-
-/* 山（深色） */
-.art-mountains {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 300px;
-}
-
 /* 松树剪影 */
 .art-pine {
   bottom: 0;
@@ -363,14 +334,6 @@ const themeClass = computed(() => `theme-${theme.value}`)
   left: 4%;
   animation: sway 8s ease-in-out infinite;
   transform-origin: bottom center;
-}
-
-/* 草丘/地面 */
-.art-grass {
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 130px;
 }
 
 /* 落叶（森林） */
@@ -522,11 +485,10 @@ const themeClass = computed(() => `theme-${theme.value}`)
 
 @media (max-width: 640px) {
   .bg-scenery { height: 300px; opacity: .72; }
-  .art-hills, .art-grass { height: 120px; }
   .art-pine { width: 52px; }
   .art-windmill { width: 76px; right: 5%; }
   .art-balloon { width: 46px; }
-  .art-city, .art-mountains { height: 170px; }
+  .art-city { height: 170px; }
   .art-wave-mint { height: 56px; }
   .art-wave-pink { height: 40px; }
   .art-rainbow { width: 90px; top: 84px; }
