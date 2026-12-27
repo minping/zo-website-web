@@ -134,9 +134,9 @@ export const API_PATHS = {
   // 用户登出（POST，无 body，header 带 authorization_token）
   // 无 data 返回，根据 success 判断登出是否成功
   userLogout: '/user/login/userLogout',
-  // 用户注册（前台公开，POST）：username 用户名 / phone 手机号 / sex 性别 / password 密码
-  // sex：1 男 / 2 女（接口路径与取值均为暂定，按后端实际调整）
-  registerUser: '/index/user/register',
+  // 用户注册（前台公开，POST）：name 用户名 / phone 手机号 / sexText 性别文本 / sexValue 性别值 / password 密码
+  // sexText：'男' / '女'；sexValue：男 1 / 女 0
+  registerUser: '/user/login/register',
   // 学习域数据（前台公开，GET）
   queryStudyDomain: '/index/study/queryStudyDomain',
   // 学习域指标对应的列表（前台公开，GET）

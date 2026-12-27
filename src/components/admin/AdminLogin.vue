@@ -245,9 +245,9 @@ const props = defineProps({
 
 const emit = defineEmits(['success', 'close'])
 
-// 性别取值（后端暂定：1 男 / 2 女）
+// 性别取值：男 1 / 女 0，同时向后端传 sexText 文本
 const SEX_MALE = 1
-const SEX_FEMALE = 2
+const SEX_FEMALE = 0
 
 // 登录 / 注册 模式切换
 const mode = ref('login')
@@ -327,7 +327,7 @@ const handleLogin = async () => {
   }
 }
 
-// 注册：POST /index/user/register（用户名 + 手机号 + 性别 + 密码）
+// 注册：POST /user/login/register（name + phone + sexText/sexValue + password）
 const handleRegister = async () => {
   error.value = ''
   success.value = ''
@@ -353,9 +353,10 @@ const handleRegister = async () => {
 
   try {
     const res = await api.registerUser({
-      username,
+      name: username,
       phone,
-      sex: regForm.sex,
+      sexText: regForm.sex === SEX_MALE ? '男' : '女',
+      sexValue: regForm.sex,
       password
     })
     const ok = !!(res && (res.success === true || res.code === 200 || res.code === 0))

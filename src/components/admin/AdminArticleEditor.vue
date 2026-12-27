@@ -123,6 +123,8 @@
             </div>
 
 
+            <!-- 封面渐变色设置：暂隐藏，代码保留，需要时取消注释即可 -->
+            <!--
             <div class="form-group">
               <label>封面渐变色</label>
               <div class="gradient-editor">
@@ -170,6 +172,7 @@
                 </div>
               </div>
             </div>
+            -->
 
             <div class="form-group">
               <label>发布状态</label>
@@ -320,6 +323,17 @@ const resetAutoSaveTimer = () => {
   autoSaveTimer = setTimeout(autoSave, AUTO_SAVE_DELAY)
 }
 
+// 当前登录用户的名称：新建文章时默认带出作者名；编辑已有文章时仍以文章原作者为准
+const getCurrentUserName = () => {
+  try {
+    const raw = localStorage.getItem('adminUser')
+    const user = raw ? JSON.parse(raw) : null
+    return (user && (user.name || user.loginName || user.username)) || ''
+  } catch (e) {
+    return ''
+  }
+}
+
 // 表单数据
 const formData = ref({
   title: '',
@@ -328,7 +342,7 @@ const formData = ref({
   selectedTag: '',
   selectedTagId: '',
   selectedTagName: '',
-  author: '',
+  author: getCurrentUserName(),
   gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
   readTime: 5,
   status: 'draft'

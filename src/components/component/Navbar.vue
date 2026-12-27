@@ -7,7 +7,7 @@
       </div>
       <nav class="nav-links">
         <a 
-          v-for="link in navLinks" 
+          v-for="link in visibleNavLinks" 
           :key="link.name"
           href="#" 
           class="nav-link"
@@ -327,8 +327,13 @@ const navLinks = [
   { name: '学习域', path: '/study-domain', label: '学习域' },
   { name: '知识库', path: '/knowledge', label: '知识库' },
   // { name: '接口', path: '/apis', label: '接口' },
-  { name: '关于', path: '/about', label: '关于' }
+  { name: '关于', path: '/about', label: '关于', requiresAuth: true }
 ]
+
+// 「关于」仅在已登录时展示；登录 / 退出后随 currentUser 即时更新
+const visibleNavLinks = computed(() =>
+  navLinks.filter((link) => !link.requiresAuth || !!currentUser.value)
+)
 
 const goHome = () => {
   router.push('/')

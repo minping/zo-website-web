@@ -68,9 +68,9 @@
             <h3 class="article-title">{{ article.title }}</h3>
             <p class="article-desc">{{ article.desc || '' }}</p>
             <div class="article-meta">
+              <span>{{ article.author || '' }}</span>
+              <span v-if="article.author" class="meta-dot">·</span>
               <span>{{ formatArticleDate(article.date) }}</span>
-              <span class="meta-dot">·</span>
-              <span>{{ formatArticleTime(article.date) }}</span>
               <span class="meta-slash">/</span>
               <span>{{ article.readTime || 0 }} 分钟阅读</span>
               <span class="meta-dot">·</span>
@@ -386,9 +386,8 @@ const formattedLikeCount = computed(() => {
 // 首页统计中的标签数：优先用接口字段，其次用已加载标签
 const tagStatCount = computed(() => stats.value.tagCount ?? tags.value.length ?? 0)
 
-// 首页文章元信息：2026.11.25 · 14:18 / 5 分钟阅读 · 8 阅读
+// 首页文章元信息：2026.11.25 / 5 分钟阅读 · 8 阅读
 const formatArticleDate = (value) => String(value || '').slice(0, 10).replace(/-/g, '.')
-const formatArticleTime = (value) => String(value || '').slice(11, 16)
 
 // 获取文章列表
 const fetchArticles = async () => {
@@ -547,12 +546,12 @@ const fetchApis = async () => {
   }
 }
 
-// 获取首页精选笔记（取前 4 条已发布笔记）
+// 获取首页精选笔记（取前 8 条已发布笔记，桌面端 2 行 4 列）
 const fetchNotes = async () => {
   try {
     const res = await api.getPublishedNotes()
     if (res.success || res.code === 200 || res.code === 0) {
-      featuredNotes.value = (res.data || []).slice(0, 4)
+      featuredNotes.value = (res.data || []).slice(0, 8)
     }
   } catch (error) {
     console.error('获取精选笔记失败:', error)

@@ -123,9 +123,9 @@
                 <div class="article-list-main">
                   <h3 class="article-list-title">{{ article.title }}</h3>
                   <div class="article-list-meta">
+                    <span>{{ article.author || '' }}</span>
+                    <span v-if="article.author" class="meta-dot">·</span>
                     <span>{{ formatArticleDate(article.date) }}</span>
-                    <span class="meta-dot">·</span>
-                    <span>{{ formatArticleTime(article.date) }}</span>
                     <span class="meta-slash">/</span>
                     <span>{{ article.readTime }} 分钟阅读</span>
                     <span class="article-list-tag" :style="{ color: tagColorMap[article.tagValue] || tagColorMap[article.tag] }">{{ article.tag }}</span>
@@ -191,9 +191,8 @@ const selectTag = (tagId) => {
   currentPage.value = 1
 }
 
-// 列表元信息：2026.11.26 · 19:51 / 10 分钟阅读
+// 列表元信息：2026.11.26 / 10 分钟阅读
 const formatArticleDate = (date) => String(date || '').slice(0, 10).replace(/-/g, '.')
-const formatArticleTime = (date) => String(date || '').slice(11, 16)
 
 // 标签 id / 名称 → 颜色映射，用于文章标签着色
 const tagColorMap = computed(() => {
@@ -657,7 +656,7 @@ onMounted(() => {
   min-width: 0;
 }
 
-/* 元信息行：2026.11.26 · 19:51 / 10 分钟阅读 + 标签 */
+/* 元信息行：作者 · 2026.11.26 / 10 分钟阅读 + 标签 */
 .article-list-meta {
   display: flex;
   align-items: center;

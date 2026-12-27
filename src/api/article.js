@@ -1100,8 +1100,8 @@ export const api = {
     })
   },
 
-  // 用户注册（前台公开，POST）
-  // 参数: username 用户名, phone 手机号, sex 性别（1 男 / 2 女）, password 密码
+  // 用户注册（前台公开，POST /user/login/register）
+  // 参数: name 用户名, phone 手机号, sexText 性别文本（'男' / '女'）, sexValue 性别值（男 1 / 女 0）, password 密码
   async registerUser(params) {
     return await request(API_PATHS.registerUser, {
       method: 'POST',
